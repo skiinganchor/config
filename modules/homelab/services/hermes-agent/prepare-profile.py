@@ -63,39 +63,17 @@ def parse_object(contents):
     return value
 
 
-def seed_auth(home, auth, legacy_codex):
-    if auth is None and legacy_codex is None:
+def seed_auth(home, auth):
+    if auth is None:
         return
-    from hermes_cli.auth import _auth_store_lock, _load_auth_store, _save_auth_store
+    from hermes_cli.auth import _auth_store_lock
 
     target = home / "auth.json"
     with _auth_store_lock():
         if target.is_symlink():
             raise ValueError("Unexpected auth symlink")
-        if auth is not None:
-            if not target.exists():
-                write_private(target, auth)
-            return
-        if target.exists():
-            store = parse_object(regular_bytes(target))
-            if store.get("credential_pool", {}).get("openai-codex") or store.get("providers", {}).get("openai-codex"):
-                return  # The refresh token may already have rotated in this state.
-        from agent.credential_pool import PooledCredential
-        from hermes_cli.auth import DEFAULT_CODEX_BASE_URL, _utc_now_z
-
-        store = _load_auth_store()
-        entry = PooledCredential.from_dict("openai-codex", {
-            **legacy_codex["tokens"],
-            "id": legacy_codex["id"],
-            "label": "openai-codex",
-            "auth_type": "oauth",
-            "source": "manual:device_code",
-            "priority": 0,
-            "base_url": legacy_codex.get("base_url", DEFAULT_CODEX_BASE_URL),
-            "last_refresh": legacy_codex.get("last_refresh") or _utc_now_z(),
-        }).to_dict()
-        store.setdefault("credential_pool", {})["openai-codex"] = [entry]
-        _save_auth_store(store)
+        if not target.exists():
+            write_private(target, auth)
 
 
 def seed_garmin(directory, seed):
@@ -111,50 +89,6 @@ def seed_garmin(directory, seed):
     elif target.stat().st_mode & 0o777 != 0o600:
         target.chmod(0o600)
     write_private(marker, digest)
-
-
-PROVIDER_ENV = {
-    "opencode-go": ("OPENCODE_GO_API_KEY", "OPENCODE_GO_BASE_URL"),
-    "zai": ("GLM_API_KEY", "GLM_BASE_URL"),
-}
-
-
-def apply_legacy_providers(config, bindings, source):
-    """Translate existing private declarations without reconciling Hermes's pool."""
-    declarations = json.loads(source.read_bytes())
-    if not isinstance(declarations, list) or not declarations:
-        raise ValueError("Expected legacy providers")
-    environment = {}
-    codex = None
-    seen = set()
-    for declaration in declarations:
-        provider = declaration["provider"]
-        if provider in seen or not isinstance(declaration["model"], str) or not declaration["model"].strip():
-            raise ValueError("Invalid legacy provider")
-        seen.add(provider)
-        if provider == "openai-codex":
-            codex = declaration
-            if not all(isinstance(codex["tokens"][key], str) and codex["tokens"][key]
-                       for key in ("access_token", "refresh_token")) or not codex["id"]:
-                raise ValueError("Invalid legacy OAuth seed")
-        else:
-            key_name, url_name = PROVIDER_ENV[provider]
-            if not isinstance(declaration["api_key"], str) or not declaration["api_key"].strip():
-                raise ValueError("Invalid legacy provider key")
-            environment[key_name] = declaration["api_key"]
-            if declaration.get("base_url"):
-                environment[url_name] = declaration["base_url"]
-    managed = {name for names in PROVIDER_ENV.values() for name in names} | {"ZAI_API_KEY", "Z_AI_API_KEY"}
-    dotenv = "".join(binding.original.string for binding in bindings if binding.key not in managed)
-    for key, value in environment.items():
-        quoted = value.replace("\\", "\\\\").replace("'", "\\'")
-        dotenv += f"\n{key}='{quoted}'"
-    first = declarations[0]
-    model = config.setdefault("model", {})
-    for key in ("base_url", "api_key", "key_env", "api_mode"):
-        model.pop(key, None)
-    model.update(provider=first["provider"], default=first["model"])
-    return (dotenv + "\n").encode(), codex
 
 
 def skill_archive(home, data):
@@ -204,25 +138,6 @@ def skill_archive(home, data):
             shutil.rmtree(previous)
 
 
-def publish_skills(home, archive, legacy):
-    if archive is not None:
-        skill_archive(home, archive)
-        marker = home / ".nixos-skills/categories"
-        if marker.is_file() and marker.read_bytes().strip() != b"[]":
-            # Empty the old managed categories only. The compatibility adapter
-            # restores unmanaged entries it previously adopted in those categories.
-            import legacy_skills
-
-            with tempfile.NamedTemporaryFile(dir=home) as empty:
-                empty.write(b"[]")
-                empty.flush()
-                legacy_skills.reconcile(empty.name, home)
-    elif legacy is not None:
-        import legacy_skills
-
-        legacy_skills.reconcile(legacy, home)
-
-
 def prepare(args):
     from dotenv.parser import parse_stream
     from hermes_yaml import safe_dump, safe_load
@@ -253,11 +168,7 @@ def prepare(args):
             if seed is not None:
                 parse_object(seed)
 
-        codex = None
-        if args.legacyProviders:
-            env_data, codex = apply_legacy_providers(config, bindings, args.legacyProviders)
-            config_data = safe_dump(config, sort_keys=False).encode()
-        elif args.model and "model" not in config:
+        if args.model and "model" not in config:
             model = safe_load(args.model.read_bytes())
             if (not isinstance(model, dict) or model.keys() != {"provider", "default"}
                     or not all(isinstance(value, str) and value.strip() for value in model.values())):
@@ -274,8 +185,9 @@ def prepare(args):
         for directory in ("cron", "sessions", "logs", "memories"):
             hermes_state_dir(home / directory)
         private_dir(state_directory / "workspace")
-        publish_skills(home, archive, args.legacySkills)
-        seed_auth(home, auth_data, codex)
+        if archive is not None:
+            skill_archive(home, archive)
+        seed_auth(home, auth_data)
         if garmin_data is not None:
             seed_garmin(state_directory / ".garminconnect", garmin_data)
         write_private(home / ".managed", b"nixos\n")
@@ -297,7 +209,7 @@ def main():
     parser.add_argument("--reconcile-cron", action="store_true")
     for name in ("config", "env"):
         parser.add_argument(f"--{name}", type=Path, required=True)
-    for name in ("auth", "garmin", "skills-base64", "cron", "legacyProviders", "legacySkills", "model"):
+    for name in ("auth", "garmin", "skills-base64", "cron", "model"):
         parser.add_argument(f"--{name}", type=Path)
     args = parser.parse_args()
     os.umask(0o077)

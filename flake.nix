@@ -148,7 +148,6 @@
             grep -Fi 'managed by nixos' update.log
 
             ${package.hermesVenv}/bin/python3 -B ${./modules/homelab/services/hermes-agent}/test-profiles.py
-            ${package.hermesVenv}/bin/python3 -B ${./modules/homelab/services/hermes-agent}/test-skills.py
             touch "$out"
           '';
         devShells = forAllSystems (

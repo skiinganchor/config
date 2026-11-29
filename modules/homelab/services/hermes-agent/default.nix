@@ -2,7 +2,7 @@
 let
   inherit (lib) mkEnableOption mkIf mkOption types;
   cfg = config.homelab.services.hermes-agent;
-  profileFields = [ "config" "env" "auth" "cron" "garmin" "skills" "legacyProviders" "legacySkills" ];
+  profileFields = [ "config" "env" "auth" "cron" "garmin" "skills" ];
   profileData =
     if !cfg.enable then { }
     else if !builtins.pathExists cfg.profilesFile then
@@ -104,16 +104,13 @@ let
   prepareArgs = name: profile: isGateway:
     [ "--config" (secretPath name "config") "--env" (secretPath name "env") ]
     ++ lib.concatMap (key: lib.optionals (builtins.hasAttr key profile.secretKeys) [ "--${key}" (secretPath name key) ])
-      ([ "auth" "garmin" "legacyProviders" "legacySkills" "model" ] ++ lib.optional isGateway "cron")
+      ([ "auth" "garmin" "model" ] ++ lib.optional isGateway "cron")
     ++ lib.optional isGateway "--reconcile-cron"
     ++ lib.optionals (profile.secretKeys ? skills) [ "--skills-base64" (secretPath name "skills") ];
-  # Keep imports together in the store so the single entry point can load the
-  # compatibility adapter while a profile still uses legacy inputs.
   prepare = pkgs.runCommand "hermes-profile-preparation" { } ''
     mkdir -p "$out"
     cp ${./prepare-profile.py} "$out/prepare-profile.py"
     cp ${./reconcile-cron-jobs.py} "$out/reconcile_cron.py"
-    cp ${./reconcile-skills.py} "$out/legacy_skills.py"
   '';
   stateDirectories = map (profile: profile.stateDirectory) (builtins.attrValues profiles);
   prepareProfiles = isGateway: pkgs.writeShellScript "hermes-prepare-profiles" ''
@@ -288,11 +285,6 @@ in
         {
           assertion = cfg.gateway.enable || cfg.backend.mode != "none";
           message = "Hermes profile ${name} must enable a gateway or a backend.";
-        }
-        {
-          assertion = !(profile.secretKeys ? skills && profile.secretKeys ? legacySkills)
-            && !(profile.secretKeys ? auth && profile.secretKeys ? legacyProviders);
-          message = "Hermes profile ${name} must select a single source for skills and OAuth seeds.";
         }
         {
           assertion = !(profile.secretKeys ? garmin) || cfg.garmin.enable;

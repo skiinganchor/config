@@ -25,7 +25,6 @@ In the SOPS editor, put the profile records under `hermes` → `profiles` and us
 | `cron` | Optional native cron definitions as a JSON string |
 | `garmin` | Optional native Garmin token JSON as a string |
 | `skills` | Optional base64-encoded tar archive of the managed skills tree |
-| `legacyProviders`, `legacySkills` | Optional compatibility strings for older private inputs |
 
 Run `sops edit` on the profile file in `config-private`. After publishing a private change, run `nix flake update my-secrets` before rebuilding. Refresh the deployment wrapper's `cfg` input if it consumes the public flake separately. The profile file must be present in the locked private revision for an enabled host. A missing file stops evaluation before any running unit is replaced.
 
@@ -51,7 +50,7 @@ On a Nextcloud host, enable the shared MCP endpoint with `homelab.services.nextc
 
 ## OAuth and Garmin
 
-Hermes owns the writable `auth.json`. Run `auth add openai-codex` through the profile's CLI launcher for a new independent grant. An optional `auth` field contains a native `auth.json` exported from an isolated Hermes login and seeds an absent runtime file. Stop using the source session after transfer. A rotating refresh token must belong to one running profile, and a normal profile restart keeps the live credential. Use Hermes's auth commands for  deliberate OAuth replacement.
+Hermes owns the writable `auth.json`; an OAuth seed is optional. Run `sudo hermes auth add openai-codex` for the default profile or `sudo hermes-<profile> auth add openai-codex` for a named profile to create a new independent grant. An optional `auth` field contains a native `auth.json` exported from an isolated Hermes login and seeds an absent runtime file. Stop using the source session after transfer. A rotating refresh token must belong to one running profile, and a normal profile restart keeps the live credential. Use Hermes's auth commands for deliberate OAuth replacement.
 
 To enable Garmin, set `garmin.enable = true` in Nix and add the native MCP entry to its encrypted config:
 
@@ -73,6 +72,20 @@ skills:
   external_dirs:
     - managed-skills
 ```
+
+For example, prepare an archive in a private temporary directory, then paste its contents into the profile's `skills` field using the SOPS editor:
+
+```sh
+umask 077
+workdir=$(mktemp -d)
+tar -C /path/to/skills -cf "$workdir/skills.tar" .
+base64 -w 0 "$workdir/skills.tar" > "$workdir/skills.base64"
+sops edit /path/to/hermes-profiles.yaml
+# In the editor, insert the contents of "$workdir/skills.base64" as the skills value.
+rm -rf "$workdir"
+```
+
+The archive and encoded value contain plaintext skill content; protect the temporary directory and remove it after editing. Publish the encrypted SOPS file through the normal private configuration workflow.
 
 This path is relative to the profile's `HERMES_HOME`. The module publishes a complete tree when the archive changes. Use unique skill names because Hermes prioritizes locally installed skills on collisions. An empty archive publishes an empty managed directory. To stop managing skills entirely, remove the `skills` field and its `external_dirs` entry. The last private runtime tree remains on disk.
 

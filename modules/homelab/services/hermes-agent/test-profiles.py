@@ -26,7 +26,6 @@ class ProfilesTest(unittest.TestCase):
         for source, name in (
             ("prepare-profile.py", "prepare.py"),
             ("reconcile-cron-jobs.py", "reconcile_cron.py"),
-            ("reconcile-skills.py", "legacy_skills.py"),
         ):
             shutil.copyfile(MODULE / source, self.scripts / name)
 
@@ -153,6 +152,11 @@ class ProfilesTest(unittest.TestCase):
         options = ("--auth", auth, "--garmin", garmin, "--skills-base64", payload)
         self.run_profile(root, *options)
         home = root / ".hermes"
+        first_generation = (home / "managed-skills").resolve()
+        write_archive("updated/SKILL.md")
+        self.run_profile(root, *options)
+        self.assertTrue((home / "managed-skills/updated/SKILL.md").is_file())
+        self.assertFalse(first_generation.exists())
         oauth = home / "auth.json"
         token = root / ".garminconnect/garmin_tokens.json"
         oauth.write_text('{"refreshed": 1}')
@@ -165,8 +169,31 @@ class ProfilesTest(unittest.TestCase):
         self.assertEqual(json.loads(token.read_text()), {"seed": 3})
         write_archive("../synthetic-escape")
         self.run_profile(root, *options, ok=False)
-        self.assertTrue((home / "managed-skills/review/SKILL.md").is_file())
+        self.assertTrue((home / "managed-skills/updated/SKILL.md").is_file())
         self.assertFalse((home / "synthetic-escape").exists())
+
+    def test_native_skills_are_isolated_and_preserve_unmanaged(self):
+        roots = [self.profile(), self.profile()]
+        for index, root in enumerate(roots):
+            unmanaged = root / ".hermes/skills/interactive/SKILL.md"
+            unmanaged.parent.mkdir(parents=True)
+            unmanaged.write_text("Keep me")
+            payload = root / "skills"
+            archive = io.BytesIO()
+            with tarfile.open(fileobj=archive, mode="w") as tar:
+                data = f"profile {index}".encode()
+                info = tarfile.TarInfo("review/run.sh")
+                info.mode = 0o755
+                info.size = len(data)
+                tar.addfile(info, io.BytesIO(data))
+            payload.write_bytes(base64.b64encode(archive.getvalue()))
+            self.run_profile(root, "--skills-base64", payload)
+            script = root / ".hermes/managed-skills/review/run.sh"
+            self.assertEqual(script.read_bytes(), data)
+            self.assertEqual(script.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(unmanaged.read_text(), "Keep me")
+            self.assertFalse((root / ".hermes/auth.json").exists())
+        self.assertEqual((roots[0] / ".hermes/managed-skills/review/run.sh").read_text(), "profile 0")
 
     def test_cron_migrates_managed_ids_and_keeps_runtime_state(self):
         root = self.profile()
@@ -205,64 +232,6 @@ class ProfilesTest(unittest.TestCase):
         self.run_profile(root, "--reconcile-cron")
         self.assertEqual(json.loads(store.read_text())["jobs"], [unmanaged])
 
-    def test_legacy_inputs_and_skill_migration(self):
-        from dotenv import dotenv_values
-        from hermes_yaml import safe_load
-
-        root = self.profile()
-        config_file = root / "config"
-        config_file.write_text(
-            config_file.read_text() +
-            "mcp_servers:\n"
-            "  garmin:\n"
-            "    command: garmin-mcp\n"
-            "  nextcloud:\n"
-            "    url: https://cloud.example.org/mcp\n"
-            "    headers:\n"
-            "      Authorization: 'Bearer ${NEXTCLOUD_APP_PASSWORD}'\n"
-        )
-        providers = root / "providers"
-        providers.write_text(json.dumps([{
-            "provider": "openai-codex",
-            "model": "test-codex",
-            "id": "codex-test",
-            "tokens": {"access_token": "synthetic-access", "refresh_token": "synthetic-refresh"},
-        }, {
-            "provider": "opencode-go",
-            "model": "test-go",
-            "id": "go-test",
-            "api_key": "synthetic-ra'\u005cw",
-        }]))
-        legacy_skills = root / "skills.json"
-        legacy_skills.write_text(json.dumps([{"category": "notes", "name": "review",
-                                            "files": {"SKILL.md": "Private review"}}]))
-        self.run_profile(root, "--legacyProviders", providers, "--legacySkills", legacy_skills)
-        home = root / ".hermes"
-        config = safe_load((home / "config.yaml").read_bytes())
-        self.assertEqual(config["model"], {"provider": "openai-codex", "default": "test-codex"})
-        self.assertEqual(config["mcp_servers"]["garmin"]["command"], "garmin-mcp")
-        self.assertEqual(config["mcp_servers"]["nextcloud"]["headers"]["Authorization"],
-                         "Bearer ${NEXTCLOUD_APP_PASSWORD}")
-        self.assertEqual(dotenv_values(home / ".env")["OPENCODE_GO_API_KEY"], "synthetic-ra'\u005cw")
-        auth = json.loads((home / "auth.json").read_text())
-        self.assertEqual(auth["credential_pool"]["openai-codex"][0]["refresh_token"], "synthetic-refresh")
-        auth["credential_pool"]["openai-codex"][0]["refresh_token"] = "synthetic-rotated"
-        (home / "auth.json").write_text(json.dumps(auth))
-        self.run_profile(root, "--legacyProviders", providers, "--legacySkills", legacy_skills)
-        self.assertEqual(json.loads((home / "auth.json").read_text()), auth)
-
-        category = home / "skills/notes"
-        (category / "interactive").mkdir()
-        (category / "interactive/SKILL.md").write_text("Keep me")
-        archive = root / "skills.tar"
-        with tarfile.open(archive, "w"):
-            pass
-        payload = root / "skills"
-        payload.write_bytes(base64.b64encode(archive.read_bytes()))
-        self.run_profile(root, "--skills-base64", payload)
-        self.assertFalse(category.is_symlink())
-        self.assertFalse((category / "review").exists())
-        self.assertEqual((category / "interactive/SKILL.md").read_text(), "Keep me")
 
 
 if __name__ == "__main__":
