@@ -34,7 +34,7 @@ def read_declarations(source):
             if any(not isinstance(authored.get(name), str) or not authored[name].strip()
                    for name in ("name", "prompt", "schedule", "deliver")):
                 raise ValueError("Invalid legacy cron job")
-            if not re.fullmatch(r"matrix:![^\s,:]+:[^\s,]+", authored["deliver"]):
+            if not re.fullmatch(r"matrix:![^\s,:]+(?::[^\s,]+)?", authored["deliver"]):
                 raise ValueError("Expected an explicit Matrix room")
             authored.setdefault("skills", [])
         schedule = authored["schedule"]

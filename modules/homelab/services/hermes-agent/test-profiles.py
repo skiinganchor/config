@@ -195,6 +195,25 @@ class ProfilesTest(unittest.TestCase):
             self.assertFalse((root / ".hermes/auth.json").exists())
         self.assertEqual((roots[0] / ".hermes/managed-skills/review/run.sh").read_text(), "profile 0")
 
+    def test_legacy_cron_matrix_room_validation(self):
+        root = self.profile()
+        source = root / "cron-definitions"
+        job = {"id": "managed", "name": "Test", "schedule": "every 2h",
+               "prompt": "Run the synthetic fixture"}
+        for destination in ("matrix:!room:example.org", "matrix:!room:example.org:8448",
+                            "matrix:!domainlessRoom"):
+            with self.subTest(destination=destination):
+                source.write_text(json.dumps([{**job, "deliver": destination}]))
+                self.run_profile(root, "--cron", source)
+                store = root / ".hermes/cron/jobs.json"
+                self.assertEqual(json.loads(store.read_text())["jobs"][0]["deliver"], destination)
+        for destination in ("matrix:", "matrix:!", "matrix:!:example.org", "matrix:!room:",
+                            "matrix:#alias:example.org", "matrix:room", "matrix:!room,other",
+                            "matrix:!room with-space"):
+            with self.subTest(destination=destination):
+                source.write_text(json.dumps([{**job, "deliver": destination}]))
+                self.run_profile(root, "--cron", source, ok=False)
+
     def test_cron_migrates_managed_ids_and_keeps_runtime_state(self):
         root = self.profile()
         self.run_profile(root)
