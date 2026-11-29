@@ -68,7 +68,7 @@ let
     esac
     export PATH=${lib.makeBinPath [ pkgs.git ]}:"$PATH"
     exec ${pkgs.uv}/bin/uvx --python ${pkgs.python312}/bin/python3 \
-      --from git+https://github.com/Taxuspt/garmin_mcp@202913fde53c9d15890d661fc9748dc6d0d5af52 ${command} "$@"
+      --from git+https://github.com/Taxuspt/garmin_mcp ${command} "$@"
   '';
   garminPackages = [ (garminLauncher "garmin-mcp") (garminLauncher "garmin-mcp-auth") ];
   runtimePath = profile: [ cfg.package pkgs.bash pkgs.coreutils pkgs.git pkgs.systemd ]
