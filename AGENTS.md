@@ -85,6 +85,12 @@ If upgrading that dashboard, verify its UID and `ds_prometheus`, `job`,
 - Pre-commit runs `nixpkgs-fmt --check` - will reject unformatted code
 - No unit tests - validation is declarative via `nix flake check`
 
+## Migration instructions
+
+Do not add migration instructions or one-time cutover checklists to tracked
+files. Share them in the task response or keep them in a local file excluded by
+`.gitignore`.
+
 ## Music workflow
 
 Before changing Aurral, slskd, Lidarr/Tubifarry, or Navidrome, read

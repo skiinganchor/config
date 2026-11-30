@@ -58,6 +58,9 @@ in
   sops = {
     secrets = {
       "alertson-ip" = { };
+      "aurral/env-file" = {
+        restartUnits = [ "aurral.service" ];
+      };
       "db-password" = { };
       "fail2ban/ignoreip" = {
         owner = "root";
@@ -194,7 +197,15 @@ in
       audiobookshelf.enable = false;
       aurral = {
         enable = true;
-        openFirewall = true;
+        environment = {
+          TRUST_PROXY = "true";
+          AUTH_PROXY_ENABLED = "false";
+          OIDC_ENABLED = "true";
+          OIDC_ISSUER = "https://${config.homelab.services.keycloak.url}/realms/sacred";
+          OIDC_CLIENT_ID = "aurral";
+          OIDC_REDIRECT_URI = "https://${config.homelab.services.aurral.url}/sso/callback";
+        };
+        environmentFile = config.sops.secrets."aurral/env-file".path;
       };
       bazarr.enable = true;
       deluge.enable = false;

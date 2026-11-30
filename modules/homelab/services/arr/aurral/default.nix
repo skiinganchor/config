@@ -114,16 +114,8 @@ in
           "= /api/health/live" = {
             proxyPass = "http://127.0.0.1:${toString cfg.port}";
             extraConfig = ''
-              auth_request off;
               ${lib.optionalString (homelab.services.slskd.healthCheckAllowFile != null) "include ${homelab.services.slskd.healthCheckAllowFile};"}
               deny all;
-              proxy_set_header X-User "";
-              proxy_set_header X-Email "";
-              proxy_set_header X-Remote-User "";
-              proxy_set_header X-Forwarded-User "";
-              proxy_set_header X-Forwarded-Email "";
-              proxy_set_header X-Auth-Request-User "";
-              proxy_set_header X-Auth-Request-Email "";
               proxy_cache off;
               proxy_intercept_errors off;
               add_header Cache-Control "no-store" always;
@@ -132,38 +124,8 @@ in
             '';
           };
           "/" = {
-            # proxyPass attribute (not inline proxy_pass) so NixOS auto-includes
-            # recommendedProxyConfig — otherwise the proxy_set_header below would
-            # suppress the inherited Host/X-Forwarded-* headers.
             proxyPass = "http://127.0.0.1:${toString cfg.port}";
-            extraConfig = ''
-              auth_request /oauth2/auth;
-              error_page 401 = /oauth2/sign_in;
-              auth_request_set $user  $upstream_http_x_auth_request_user;
-              auth_request_set $email $upstream_http_x_auth_request_email;
-              proxy_set_header X-User  $user;
-              proxy_set_header X-Email $email;
-              auth_request_set $auth_cookie $upstream_http_set_cookie;
-              add_header Set-Cookie $auth_cookie;
-              add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
-              add_header X-XSS-Protection "1; mode=block" always;
-            '';
-          };
-          "/oauth2/" = {
-            proxyPass = "http://127.0.0.1:4192";
-            extraConfig = ''
-              proxy_set_header X-Auth-Request-Redirect $request_uri;
-              proxy_buffer_size 16k;
-              proxy_buffers 4 32k;
-              proxy_busy_buffers_size 32k;
-            '';
-          };
-          "= /oauth2/auth" = {
-            proxyPass = "http://127.0.0.1:4192";
-            extraConfig = ''
-              proxy_set_header Content-Length "";
-              proxy_pass_request_body off;
-            '';
+            proxyWebsockets = true;
           };
         };
         sslCertificate = "/var/lib/acme/${config.homelab.baseDomain}/fullchain.pem";
