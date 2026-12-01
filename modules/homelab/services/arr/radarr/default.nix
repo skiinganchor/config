@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   service = "radarr";
   cfg = config.homelab.services.${service};
@@ -35,6 +35,9 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
+      # TODO: Remove after upgrading nixpkgs to 26.11,
+      # once the stable package and module support Radarr 7.
+      package = pkgs.pkgs-unstable.radarr;
       user = homelab.mainUser.name;
       group = homelab.mainUser.group;
       settings.auth = {
