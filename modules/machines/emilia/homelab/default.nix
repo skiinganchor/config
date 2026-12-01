@@ -94,6 +94,11 @@ in
       };
       "nextcloud/secrets" = { };
       "ntfy/env-file" = { };
+      "radarr/env-file" = {
+        owner = "root";
+        mode = "0400";
+        restartUnits = [ "radarr.service" ];
+      };
       "slskd/env-file" = { };
       "stirling-pdf/env-file" = {
         restartUnits = [ "stirling-pdf.service" ];
@@ -291,7 +296,11 @@ in
       };
       paperless.enable = false;
       prowlarr.enable = true;
-      radarr.enable = true;
+      radarr = {
+        enable = true;
+        oidcAuthority = "https://${config.homelab.services.keycloak.url}/realms/sacred";
+        environmentFile = config.sops.secrets."radarr/env-file".path;
+      };
       sabnzbd = {
         enable = true;
         host = "0.0.0.0";

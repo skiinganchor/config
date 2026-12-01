@@ -15,6 +15,14 @@ in
       type = lib.types.str;
       default = "${service}.${homelab.baseDomain}";
     };
+    oidcAuthority = lib.mkOption {
+      type = lib.types.str;
+      description = "HTTPS issuer URL for Radarr's OIDC provider.";
+    };
+    environmentFile = lib.mkOption {
+      type = lib.types.path;
+      description = "Environment file containing the OIDC client secret and authorized user identifier.";
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Radarr";
@@ -33,6 +41,11 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
+    assertions = [{
+      assertion = lib.hasPrefix "https://" cfg.oidcAuthority && cfg.oidcAuthority != "https://";
+      message = "Radarr requires an HTTPS OIDC authority.";
+    }];
+
     services.${service} = {
       enable = true;
       # TODO: Remove after upgrading nixpkgs to 26.11,
@@ -40,13 +53,29 @@ in
       package = pkgs.pkgs-unstable.radarr;
       user = homelab.mainUser.name;
       group = homelab.mainUser.group;
+      environmentFiles = [ cfg.environmentFile ];
       settings.auth = {
-        # Delegate authentication to the reverse proxy (oauth2-proxy + Keycloak).
-        method = "External";
-        # Allow inter-service localhost API calls (e.g. from Prowlarr) to skip auth.
-        required = "DisabledForLocalAddresses";
+        enabled = false;
+        method = "Oidc";
+        required = "Enabled";
+        oidcAuthority = cfg.oidcAuthority;
+        oidcClientId = "radarr";
+        oidcScopes = "openid";
+        trustCgnatIpAddresses = false;
       };
+      settings.server.trustedNetworks = "127.0.0.1/32";
+      settings.update.automatically = false;
     };
+
+    # Radarr otherwise falls back to Forms when OIDC settings are incomplete.
+    systemd.services.radarr.preStart = ''
+      clientSecret="''${RADARR__AUTH__OIDCCLIENTSECRET:-}"
+      userIdentifier="''${RADARR__AUTH__OIDCUSERIDENTIFIER:-}"
+      if [[ -z "''${clientSecret//[[:space:]]/}" || -z "''${userIdentifier//[[:space:]]/}" ]]; then
+        echo "Radarr OIDC client secret and user identifier are required" >&2
+        exit 1
+      fi
+    '';
 
     services.nginx = {
       virtualHosts."${cfg.url}" = {
@@ -82,38 +111,8 @@ in
             '';
           };
           "/" = {
-            # proxyPass attribute (not inline proxy_pass) so NixOS auto-includes
-            # recommendedProxyConfig — otherwise the proxy_set_header below would
-            # suppress the inherited Host/X-Forwarded-* headers.
             proxyPass = "http://127.0.0.1:7878";
-            extraConfig = ''
-              auth_request /oauth2/auth;
-              error_page 401 = /oauth2/sign_in;
-              auth_request_set $user  $upstream_http_x_auth_request_user;
-              auth_request_set $email $upstream_http_x_auth_request_email;
-              proxy_set_header X-User  $user;
-              proxy_set_header X-Email $email;
-              auth_request_set $auth_cookie $upstream_http_set_cookie;
-              add_header Set-Cookie $auth_cookie;
-              add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
-              add_header X-XSS-Protection "1; mode=block" always;
-            '';
-          };
-          "/oauth2/" = {
-            proxyPass = "http://127.0.0.1:4192";
-            extraConfig = ''
-              proxy_set_header X-Auth-Request-Redirect $request_uri;
-              proxy_buffer_size 16k;
-              proxy_buffers 4 32k;
-              proxy_busy_buffers_size 32k;
-            '';
-          };
-          "= /oauth2/auth" = {
-            proxyPass = "http://127.0.0.1:4192";
-            extraConfig = ''
-              proxy_set_header Content-Length "";
-              proxy_pass_request_body off;
-            '';
+            proxyWebsockets = true;
           };
         };
         sslCertificate = "/var/lib/acme/${config.homelab.baseDomain}/fullchain.pem";
