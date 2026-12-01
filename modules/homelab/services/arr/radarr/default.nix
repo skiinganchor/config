@@ -113,6 +113,12 @@ in
           "/" = {
             proxyPass = "http://127.0.0.1:7878";
             proxyWebsockets = true;
+            extraConfig = ''
+              # Native OIDC authentication can generate large session cookies.
+              proxy_buffer_size 32k;
+              proxy_buffers 8 16k;
+              proxy_busy_buffers_size 64k;
+            '';
           };
         };
         sslCertificate = "/var/lib/acme/${config.homelab.baseDomain}/fullchain.pem";
