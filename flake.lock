@@ -73,11 +73,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796068399,
-        "narHash": "sha256-sZLAn/Eh6go/wBA8O/PzQG7akzm5AhbWsrfBf3zydU0=",
+        "lastModified": 1796121312,
+        "narHash": "sha256-nNKw84kLIGVjFrn4fcUD8+G0sG1fFDoHSh1bev649zM=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "b54ce8076675a800c3b17a8181a7d448de4ad007",
+        "rev": "93ea99fe20e8ac170ab70c19998023304d84be5f",
         "type": "github"
       },
       "original": {
@@ -186,11 +186,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796069900,
-        "narHash": "sha256-RRZ11G2YEtIGMCBEDaScHpkk644zy/PACe1BYoI9c0c=",
+        "lastModified": 1796120664,
+        "narHash": "sha256-xeAxfCOUhBh+uFVebL65F4qoGCJi4Z6d45upDH2t+dk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "04d8c67dfbe9f397df7a90d81b4da7347d69b55a",
+        "rev": "b5d3ea6c1e32509e55bbdc01820891a07adc47a6",
         "type": "github"
       },
       "original": {
