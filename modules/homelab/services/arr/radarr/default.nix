@@ -23,6 +23,7 @@ in
       type = lib.types.path;
       description = "Environment file containing the OIDC client secret and authorized user identifier.";
     };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Radarr";

@@ -18,6 +18,7 @@ in
       type = lib.types.str;
       default = "jellyfin.${homelab.baseDomain}";
     };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Jellyfin";

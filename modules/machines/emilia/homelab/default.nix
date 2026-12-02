@@ -199,6 +199,35 @@ in
     };
     services = {
       enable = true;
+      # Homepage runs on Emilia. Loopback reaches these backends directly;
+      # slskd's socket proxy bridges the host and WireGuard namespaces.
+      aurral.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.aurral.port}/api/health/live";
+      bazarr.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.bazarr.listenPort}/api/system/ping";
+      lidarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.lidarr.url}.locations."/".proxyPass}/ping";
+      navidrome.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.navidrome.settings.Port}/ping";
+      prowlarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.prowlarr.url}.locations."/".proxyPass}/ping";
+      radarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.radarr.url}.locations."/".proxyPass}/ping";
+      slskd.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.slskd.settings.web.port}/health";
+      sonarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.sonarr.url}.locations."/".proxyPass}/ping";
+
+      # These entries have no verified unauthenticated health URL reachable
+      # from Homepage. A login page or redirect is not an application check.
+      audiobookshelf.homepage.siteMonitor = null;
+      deluge.homepage.siteMonitor = null;
+      grafana.homepage.siteMonitor = null;
+      homeassistant.homepage.siteMonitor = null;
+      immich.homepage.siteMonitor = null;
+      jellyfin.homepage.siteMonitor = null;
+      keycloak.homepage.siteMonitor = null;
+      kvm.homepage.siteMonitor = null;
+      nextcloud.homepage.siteMonitor = null;
+      paperless.homepage.siteMonitor = null;
+      prometheus.homepage.siteMonitor = null;
+      sabnzbd.homepage.siteMonitor = null;
+      seerr.homepage.siteMonitor = null;
+      stirling-pdf.homepage.siteMonitor = null;
+      uptime-kuma.homepage.siteMonitor = null;
+      vaultwarden.homepage.siteMonitor = null;
       audiobookshelf.enable = false;
       aurral = {
         enable = true;

@@ -48,6 +48,7 @@ in
       default = false;
     };
     homepage = {
+      siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
       name = lib.mkOption {
         type = lib.types.str;
         default = "Aurral";

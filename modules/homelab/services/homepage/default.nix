@@ -147,7 +147,8 @@ in
                     icon = hl.${x}.homepage.icon;
                     description = hl.${x}.homepage.description;
                     href = "https://${hl.${x}.url}";
-                    siteMonitor = "https://${hl.${x}.url}";
+                  } // lib.optionalAttrs ((hl.${x}.homepage.siteMonitor or "https://${hl.${x}.url}") != null) {
+                    siteMonitor = hl.${x}.homepage.siteMonitor or "https://${hl.${x}.url}";
                   };
                 });
           })

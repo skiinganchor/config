@@ -80,6 +80,7 @@ in
       };
       default = { };
     };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Prometheus";

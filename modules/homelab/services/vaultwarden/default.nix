@@ -27,6 +27,7 @@ in
       type = lib.types.str;
       example = "00000000-0000-0000-0000-000000000000";
     };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Vaultwarden";
