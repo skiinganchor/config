@@ -25,6 +25,12 @@ prek run --all-files   # run hooks manually
   ```
 - Use `lib.optionals` for conditional lists, not `if`
 
+## Commit messages
+
+Use Conventional Commits: `type(scope): concise description`. Choose an
+appropriate type such as `feat`, `fix`, `refactor`, `docs`, or `chore`, and
+include a scope when it clarifies the affected component.
+
 ## Repo Structure
 
 ```
