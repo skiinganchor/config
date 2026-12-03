@@ -9,6 +9,7 @@ in
     ./homelab
     ./storage.nix
     ./users.nix
+    ./mutter-egl-fix.nix
   ];
 
   nix.settings = {

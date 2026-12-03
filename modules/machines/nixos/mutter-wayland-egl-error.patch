@@ -1,0 +1,13 @@
+--- a/cogl/cogl/cogl-renderer-egl.c
++++ b/cogl/cogl/cogl-renderer-egl.c
+@@ -1520,6 +1520,11 @@
+   if (!priv->eglBindWaylandDisplayWL (priv->edisplay, wayland_display))
+     {
+       set_egl_error (error);
++      /* Some EGL implementations return false without setting an error. */
++      if (error && !*error)
++        g_set_error_literal (error, COGL_EGL_ERROR, EGL_SUCCESS,
++                             "eglBindWaylandDisplayWL failed without an EGL error");
++
+       return FALSE;
+     }
