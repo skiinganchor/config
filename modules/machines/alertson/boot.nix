@@ -15,7 +15,6 @@
       efi.efiSysMountPoint = "/boot";
     };
     initrd = {
-      systemd.enable = true;
       # Superset covering virtio (VM), SATA/AHCI, NVMe and USB storage so
       # the initrd finds the root disk regardless of the final hardware.
       availableKernelModules = [

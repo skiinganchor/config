@@ -92,6 +92,8 @@ in
       environment.SQLITE_TMPDIR = "/tmp";
       unitConfig.RequiresMountsFor = lib.unique (cfg.directories ++ [ cfg.downloadDir ]);
       serviceConfig = {
+        # Preserve the address family allowed by the previously imported module.
+        RestrictAddressFamilies = [ "AF_NETLINK" ];
         BindPaths = lib.mkForce [ ];
         BindReadOnlyPaths = lib.mkForce [ ];
         ProtectSystem = lib.mkForce "full";

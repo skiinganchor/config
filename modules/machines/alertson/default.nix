@@ -80,7 +80,8 @@ in
       extraDomainNames = [ "*.${config.homelab.baseDomain}" ];
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
-      dnsPropagationCheck = true;
+      dnsAuthoritativePropagationCheck = true;
+      dnsRecursivePropagationCheck = true;
       group = config.services.nginx.group;
       environmentFile = config.sops.secrets."acme/environment-file".path;
       # Disable ARI checks to prevent potential lego crashes

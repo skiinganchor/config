@@ -202,7 +202,7 @@ in
       # Homepage runs on Emilia. Loopback reaches these backends directly;
       # slskd's socket proxy bridges the host and WireGuard namespaces.
       aurral.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.aurral.port}/api/health/live";
-      bazarr.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.bazarr.listenPort}/api/system/ping";
+      bazarr.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.bazarr.settings.general.port}/api/system/ping";
       lidarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.lidarr.url}.locations."/".proxyPass}/ping";
       navidrome.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.navidrome.settings.Port}/ping";
       prowlarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.prowlarr.url}.locations."/".proxyPass}/ping";
@@ -264,7 +264,6 @@ in
       jellyfin.enable = false;
       keycloak = {
         enable = true;
-        dbPasswordFile = config.sops.secrets."keycloak/db-password".path;
         oauth2ProxyEnvFile = config.sops.secrets."keycloak/oauth2-proxy-env-file".path;
       };
       kvm.enable = true;
@@ -306,8 +305,6 @@ in
       nextcloud = {
         enable = true;
         contextAgent.enable = true;
-        adminUser = mainUserName;
-        adminPassFile = config.sops.secrets."nextcloud/admin-password".path;
         dbUser = "ncadmin";
         dbPassFile = config.sops.secrets."db-password".path;
         ncDbPassFile = config.sops.secrets."nextcloud/db-password".path;

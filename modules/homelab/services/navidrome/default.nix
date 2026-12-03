@@ -85,7 +85,7 @@ in
     '';
     services.${service} = {
       enable = true;
-      # TODO: Remove after upgrading nixpkgs to 26.11, where this module is included.
+      # TODO: Return to stable after verifying the deployed version and plugin.
       package = pkgs.pkgs-master.navidrome;
       withPlugins = p: [ p.lyrics-plugin ];
       user = homelab.mainUser.name;

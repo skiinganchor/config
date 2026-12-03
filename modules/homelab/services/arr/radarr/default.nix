@@ -49,8 +49,7 @@ in
 
     services.${service} = {
       enable = true;
-      # TODO: Remove after upgrading nixpkgs to 26.11,
-      # once the stable package and module support Radarr 7.
+      # TODO: Return to stable after verifying the deployed version is not newer.
       package = pkgs.pkgs-unstable.radarr;
       user = homelab.mainUser.name;
       group = homelab.mainUser.group;

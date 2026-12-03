@@ -4,13 +4,13 @@
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
     nixpkgs-update.url = "github:nix-community/nixpkgs-update";
-    nixvim.url = "github:nix-community/nixvim/nixos-26.05";
+    nixvim.url = "github:nix-community/nixvim/nixos-26.11";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent.url = "github:NousResearch/hermes-agent";
@@ -33,20 +33,6 @@
           sops-nix.nixosModules.sops
           home-manager.nixosModules.home-manager
           nixvim.nixosModules.nixvim
-          # Keep the Navidrome module compatible with the master package on all hosts.
-          # Disabled service definitions must also use options known to the module.
-          # TODO: Remove this replacement after upgrading nixpkgs to 26.11.
-          { disabledModules = [ "services/audio/navidrome.nix" ]; }
-          ({ config, lib, pkgs, ... }:
-            let
-              navidromeModule = import "${nixpkgs-master}/nixos/modules/services/audio/navidrome.nix" {
-                inherit config lib pkgs;
-              };
-            in
-            navidromeModule // {
-              # The new chapter's anchors are absent from the 26.05 manual redirect map.
-              meta = builtins.removeAttrs navidromeModule.meta [ "doc" ];
-            })
           (import "${self}/pkgs/overlays.nix" inputs)
           (import "${self}/modules/machines/_common")
           (import "${self}/modules")
@@ -117,12 +103,6 @@
               };
               modules = [
                 disko.nixosModules.disko
-                # Use the module that matches Aurral 3.x on nixpkgs-master.
-                # TODO: Remove this replacement after upgrading nixpkgs to 26.11.
-                { disabledModules = [ "services/misc/aurral.nix" ]; }
-                "${nixpkgs-master}/nixos/modules/services/misc/aurral.nix"
-                # TODO: Remove after upgrading nixpkgs to 26.11, where this module is included.
-                (import "${nixpkgs-master}/nixos/modules/services/matrix/matrix-authentication-service.nix")
                 (import "${self}/modules/machines/emilia")
               ]
               ++ defaultModules;

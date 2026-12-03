@@ -54,7 +54,7 @@ in
         '';
         locations = {
           "= /api/system/ping" = {
-            proxyPass = "http://127.0.0.1:${toString config.services.${service}.listenPort}";
+            proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.general.port}";
             extraConfig = ''
               auth_request off;
               ${lib.optionalString (homelab.services.slskd.healthCheckAllowFile != null) "include ${homelab.services.slskd.healthCheckAllowFile};"}
@@ -77,7 +77,7 @@ in
             # proxyPass attribute (not inline proxy_pass) so NixOS auto-includes
             # recommendedProxyConfig — otherwise the proxy_set_header below would
             # suppress the inherited Host/X-Forwarded-* headers.
-            proxyPass = "http://127.0.0.1:${toString config.services.${service}.listenPort}";
+            proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.general.port}";
             extraConfig = ''
               auth_request /oauth2/auth;
               error_page 401 = /oauth2/sign_in;

@@ -13,13 +13,6 @@ in
 
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption service;
-    adminPassFile = lib.mkOption {
-      type = lib.types.path;
-    };
-    adminUser = lib.mkOption {
-      type = lib.types.str;
-      default = "someonepowerful";
-    };
     dataDir = lib.mkOption {
       type = lib.types.str;
       default = "/mnt/nextcloud/ndata";
@@ -240,8 +233,6 @@ in
         dbname = "nextcloud";
         dbuser = cfg.dbUser;
         dbpassFile = cfg.ncDbPassFile;
-        adminuser = cfg.adminUser;
-        adminpassFile = cfg.adminPassFile;
       };
 
       phpOptions."opcache.interned_strings_buffer" = "16";

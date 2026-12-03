@@ -65,7 +65,7 @@ in
     containers = {
       enable = true;
       # Global /etc/containers/registries.conf for podman (via NixOS containers module)
-      registries.search = [ "docker.io" ];
+      registries.settings.unqualified-search-registries = [ "docker.io" ];
     };
     podman = {
       enable = true;
@@ -91,7 +91,8 @@ in
       extraDomainNames = [ "*.${config.homelab.baseDomain}" ];
       dnsProvider = "cloudflare";
       dnsResolver = "1.1.1.1:53";
-      dnsPropagationCheck = true;
+      dnsAuthoritativePropagationCheck = true;
+      dnsRecursivePropagationCheck = true;
       group = config.services.nginx.group;
       environmentFile = config.sops.secrets."acme/environment-file".path;
       # Disable ARI checks to prevent potential lego crashes

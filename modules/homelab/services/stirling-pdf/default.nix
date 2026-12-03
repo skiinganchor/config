@@ -36,7 +36,7 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
-      # TODO: remove unstable when changing to 26.11
+      # TODO: Return to stable after verifying deployed state and native OIDC.
       package = pkgs.pkgs-unstable.stirling-pdf;
       environment = {
         SERVER_PORT = 8888;

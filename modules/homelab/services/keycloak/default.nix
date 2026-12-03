@@ -32,9 +32,6 @@ in
       type = lib.types.str;
       default = "Services";
     };
-    dbPasswordFile = lib.mkOption {
-      type = lib.types.path;
-    };
     oauth2ProxyEnvFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
@@ -92,7 +89,6 @@ in
     services.${service} = {
       enable = true;
       database.type = "mariadb";
-      database.passwordFile = cfg.dbPasswordFile;
       settings = {
         spi-theme-static-max-age = "-1";
         spi-theme-cache-themes = false;
