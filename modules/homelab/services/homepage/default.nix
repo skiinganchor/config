@@ -132,9 +132,11 @@ in
           hl = config.homelab.services;
           homepageServices =
             x:
+            # No `url` means no web UI, so there is nothing to link to.
             (lib.attrsets.filterAttrs
               (
-                _name: value: value ? homepage && value.homepage.category == x
+                _name: value:
+                (value.enable or false) && value ? homepage && value.homepage.category == x && value ? url
               )
               homelab.services);
         in
