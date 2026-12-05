@@ -200,34 +200,7 @@ in
               add_header X-XSS-Protection "1; mode=block" always;
             '';
           };
-          "/" = {
-            extraConfig = ''
-              auth_request /oauth2/auth;
-              error_page 401 = /oauth2/sign_in;
-              auth_request_set $auth_cookie $upstream_http_set_cookie;
-              add_header Set-Cookie $auth_cookie;
-              add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
-              add_header X-XSS-Protection "1; mode=block" always;
-
-              proxy_pass http://127.0.0.1:${toString config.services.${service}.settings.web.port};
-            '';
-          };
-          "/oauth2/" = {
-            proxyPass = "http://127.0.0.1:4192";
-            extraConfig = ''
-              proxy_set_header X-Auth-Request-Redirect $request_uri;
-              proxy_buffer_size 16k;
-              proxy_buffers 4 32k;
-              proxy_busy_buffers_size 32k;
-            '';
-          };
-          "= /oauth2/auth" = {
-            proxyPass = "http://127.0.0.1:4192";
-            extraConfig = ''
-              proxy_set_header Content-Length "";
-              proxy_pass_request_body off;
-            '';
-          };
+          "/".proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.web.port}";
         };
         sslCertificate = "/var/lib/acme/${config.homelab.baseDomain}/fullchain.pem";
         sslCertificateKey = "/var/lib/acme/${config.homelab.baseDomain}/key.pem";
