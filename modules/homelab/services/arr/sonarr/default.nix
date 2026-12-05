@@ -44,6 +44,11 @@ in
         # Allow inter-service localhost API calls (e.g. from Prowlarr) to skip auth.
         required = "DisabledForLocalAddresses";
       };
+      settings.server.allowedHosts = lib.concatStringsSep "," [
+        cfg.url
+        "localhost"
+        "127.0.0.1"
+      ];
     };
 
     services.nginx = {
