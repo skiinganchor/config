@@ -32,6 +32,7 @@
     services = {
       enable = true;
       nginx.enable = true;
+      gatus.enable = true;
       grafana = {
         enable = true;
         listenAddress = "0.0.0.0";

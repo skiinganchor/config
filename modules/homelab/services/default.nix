@@ -17,6 +17,7 @@ in
     ./backup
     ./deluge
     ./fail2ban
+    ./gatus
     ./hermes-agent
     ./homepage
     ./immich
