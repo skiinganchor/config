@@ -118,7 +118,7 @@
             }
           ];
       };
-      uptime-kuma.enable = true;
+      uptime-kuma.enable = false;
     };
     timeZone = "Europe/Amsterdam";
   };
