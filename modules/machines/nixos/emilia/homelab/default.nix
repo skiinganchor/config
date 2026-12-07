@@ -225,7 +225,6 @@ in
       sabnzbd.homepage.siteMonitor = null;
       seerr.homepage.siteMonitor = null;
       stirling-pdf.homepage.siteMonitor = null;
-      uptime-kuma.homepage.siteMonitor = null;
       vaultwarden.homepage.siteMonitor = null;
       audiobookshelf.enable = false;
       aurral = {
@@ -272,8 +271,7 @@ in
         enable = true;
         calls.enable = false;
         registrationSecretFile = config.sops.secrets."matrix/registration-secret".path;
-        # ntfy (UnifiedPush gateway) is resolved via /etc/hosts (the
-        # uptime-kuma module maps every vhost to 127.0.0.1) before DNS is
+        # ntfy (UnifiedPush gateway) is resolved via /etc/hosts before DNS is
         # consulted, so Synapse reaches it on loopback — but its default
         # ip_range_blacklist drops 127.0.0.0/8. Whitelist the loopback the
         # push actually targets; the LAN IP covers the path if /etc/hosts
@@ -341,7 +339,6 @@ in
         enable = true;
         environmentFile = config.sops.secrets."stirling-pdf/env-file".path;
       };
-      uptime-kuma.enable = false;
       vaultwarden.enable = false;
       wireguard-netns = {
         enable = true;

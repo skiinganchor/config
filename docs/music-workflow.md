@@ -83,12 +83,11 @@ completion can bypass approval or remove files before Lidarr consumes them.
 
 ## Maintenance rules
 
-Uptime Kuma monitors slskd through the exact `/health` route on its HTTPS
-virtual host. The route bypasses SSO only for the configured monitoring source
-IP. Private DNS must resolve the virtual host directly to the slskd host.
-The monitor accepts only HTTP 200 with redirects disabled to avoid mistaking
-the login page for a healthy service. The unauthenticated backend port stays
-on loopback.
+Gatus monitors slskd through the exact `/health` route on its HTTPS virtual
+host. The route bypasses SSO only for the configured monitoring source IP.
+Private DNS must resolve the virtual host directly to the slskd host. The check
+accepts only HTTP 200 with redirects disabled to avoid mistaking the login page
+for a healthy service. The unauthenticated backend port stays on loopback.
 
 - Use native application settings and NixOS modules. Do not add application source
   patches, database polling workers, receipt caches, or competing importers.

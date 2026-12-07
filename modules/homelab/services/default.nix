@@ -40,7 +40,6 @@ in
     ./smarthome/homeassistant
     ./stirling-pdf
     ./tftpd
-    ./uptime-kuma
     ./vaultwarden
     ./wireguard-netns
   ];
