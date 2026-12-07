@@ -5,6 +5,7 @@ let
 in
 {
   homelab = {
+    baseDomain = "tapirus.cc";
     services = {
       enable = true;
       bazarr.enable = false;

@@ -1,6 +1,5 @@
 { config, lib, my-secrets, pkgs, sops-nix, ... }:
 let
-  domain = "tapirus.cc";
   mainUserName = "share";
   mainUserGroup = "users";
   secretsPath = builtins.toString my-secrets;
@@ -154,7 +153,7 @@ in
   };
 
   homelab = {
-    baseDomain = domain;
+    baseDomain = "tapirus.cc";
     firewallLogging = false;
     mainUser = {
       name = mainUserName;
@@ -266,7 +265,7 @@ in
         enable = true;
         oauth2ProxyEnvFile = config.sops.secrets."keycloak/oauth2-proxy-env-file".path;
       };
-      kvm.enable = true;
+      kvm.enable = false;
       lidarr.enable = true;
       mariadb.enable = true;
       matrix = {

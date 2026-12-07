@@ -51,7 +51,7 @@ in
 
   imports = [
     ./nix
-    ../../dots/nixvim
+    ../../../dots/nixvim
   ];
 
   # Preserve SSH agent socket across sudo so nixos-rebuild can fetch
