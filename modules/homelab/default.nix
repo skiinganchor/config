@@ -4,5 +4,6 @@
     ./services
     ./networks
     ./motd
+    ./monitoring
   ];
 }

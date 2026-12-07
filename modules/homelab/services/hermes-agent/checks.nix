@@ -1,4 +1,4 @@
-{ inputs, lib, ... }:
+{ inputs, lib, self, ... }:
 {
   perSystem = { pkgs, system, ... }:
     lib.optionalAttrs (system == "x86_64-linux") {
@@ -22,6 +22,38 @@
           grep -Fi 'managed by nixos' update.log
 
           ${package.hermesVenv}/bin/python3 -B ${./test-profiles.py}
+
+          touch "$out"
+        '';
+
+      checks.gatus-config =
+        let
+          configFile = self.nixosConfigurations.alertson.config.services.gatus.configFile;
+        in
+        pkgs.runCommand "gatus-config-regression-test" { } ''
+          config=${configFile}
+
+          for endpoint in \
+            'name: aurral' 'url: https://aurral.tapirus.cc/api/health/live' \
+            'name: bazarr' 'url: https://bazarr.tapirus.cc/api/system/ping' \
+            'name: lidarr' 'url: https://lidarr.tapirus.cc/ping' \
+            'name: navidrome' 'url: https://navidrome.tapirus.cc/ping' \
+            'name: prowlarr' 'url: https://prowlarr.tapirus.cc/ping' \
+            'name: radarr' 'url: https://radarr.tapirus.cc/ping' \
+            'name: slskd' 'url: https://slskd.tapirus.cc/health' \
+            'name: sonarr' 'url: https://sonarr.tapirus.cc/ping'
+          do
+            grep -F -- "$endpoint" "$config"
+          done
+
+          test "$(grep -c 'ignore-redirect: true' "$config")" -eq 8
+          test "$(grep -c "\[STATUS\] == 200" "$config")" -eq 8
+
+          # Legacy availability checks remain, while disabled/self services do not.
+          grep -F 'name: grafana' "$config"
+          grep -F '[STATUS] < 500' "$config"
+          ! grep -F 'name: gatus' "$config"
+          ! grep -F 'name: jetkvm' "$config"
 
           touch "$out"
         '';

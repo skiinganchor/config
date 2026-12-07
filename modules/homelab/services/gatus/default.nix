@@ -7,28 +7,40 @@
 let
   service = "gatus";
   cfg = config.homelab.services.${service};
-  homelab = config.homelab;
+  inherit (config) homelab;
   port = 8080;
-  # Every enabled homelab service with a public name gets a monitor, no matter
-  # which host runs it, so enabling a service also enables its check. Anything
-  # below 500 counts as up: login redirects and 401s are healthy, only 5xx means
-  # the backend is broken.
+  # Services with dedicated metadata receive strict application health checks.
+  # Other services retain the legacy HTTP availability behavior for compatibility.
   endpointsOf =
     svcs:
     lib.mapAttrsToList
       (
         name: svc:
+        let
+          healthCheck = svc.healthCheck or null;
+          dedicated = healthCheck != null;
+          path = if dedicated then healthCheck.path else "";
+          url = "https://${lib.removeSuffix "/" svc.url}${
+            if path == "" then "" else "/${lib.removePrefix "/" path}"
+          }";
+        in
         {
           inherit name;
-          url = "https://${svc.url}";
-          conditions = [ "[STATUS] < 500" ];
+          inherit url;
+          conditions = if dedicated then healthCheck.conditions else [ "[STATUS] < 500" ];
+          client."ignore-redirect" = if dedicated then healthCheck.ignoreRedirect else false;
         }
       )
       (
         lib.filterAttrs
           (
             name: svc:
-            name != service && lib.isAttrs svc && (svc.enable or false) && (svc ? url) && svc.url != null
+            name != service
+            && lib.isAttrs svc
+            && (svc.enable or false)
+            && (svc ? url)
+            && svc.url != null
+            && (!(svc ? healthCheck) || svc.healthCheck.enable)
           )
           svcs
       );
@@ -45,29 +57,10 @@ let
         )
       );
   endpoints = lib.attrValues endpointsByName;
-  # Written out line by line: the settings option runs the values through a YAML
-  # generator, which quotes them and the quotes would end up inside the phone
-  # number. `${...}` is left for gatus, which expands the environment at startup.
-  endpointLines =
-    e:
-    [
-      "- name: ${e.name}"
-      "  url: ${e.url}"
-      "  conditions:"
-      "    - '[STATUS] < 500'"
-    ];
-  configFile = pkgs.writeText "gatus.yaml" (
-    lib.concatStringsSep "\n"
-      (
-        [
-          "web:"
-          "  port: ${toString port}"
-          "endpoints:"
-        ]
-        ++ lib.concatMap endpointLines endpoints
-      )
-    + "\n"
-  );
+  configFile = (pkgs.formats.yaml { }).generate "gatus.yaml" {
+    web = { inherit port; };
+    inherit endpoints;
+  };
 in
 {
   options.homelab.services.${service} = {
@@ -76,22 +69,24 @@ in
       type = lib.types.str;
       default = "uptime.${homelab.baseDomain}";
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
-    homepage.name = lib.mkOption {
-      type = lib.types.str;
-      default = "Gatus";
-    };
-    homepage.description = lib.mkOption {
-      type = lib.types.str;
-      default = "Service monitoring tool";
-    };
-    homepage.icon = lib.mkOption {
-      type = lib.types.str;
-      default = "gatus.svg";
-    };
-    homepage.category = lib.mkOption {
-      type = lib.types.str;
-      default = "Services";
+    homepage = {
+      siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+      name = lib.mkOption {
+        type = lib.types.str;
+        default = "Gatus";
+      };
+      description = lib.mkOption {
+        type = lib.types.str;
+        default = "Service monitoring tool";
+      };
+      icon = lib.mkOption {
+        type = lib.types.str;
+        default = "gatus.svg";
+      };
+      category = lib.mkOption {
+        type = lib.types.str;
+        default = "Services";
+      };
     };
   };
 

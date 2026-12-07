@@ -196,6 +196,8 @@ in
         };
       };
     };
+    monitoring.healthCheckAllowFile = config.sops.templates."slskd-health-allow.conf".path;
+
     services = {
       enable = true;
       # Homepage runs on Emilia. Loopback reaches these backends directly;
@@ -331,7 +333,6 @@ in
       seerr.enable = true;
       slskd = {
         enable = true;
-        healthCheckAllowFile = config.sops.templates."slskd-health-allow.conf".path;
         environmentFile = config.sops.secrets."slskd/env-file".path;
       };
       sonarr.enable = true;

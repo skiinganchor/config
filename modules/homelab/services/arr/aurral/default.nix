@@ -8,6 +8,7 @@ in
 {
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption service;
+    healthCheck = import ../../../monitoring/health-check-option.nix { inherit lib; path = "/api/health/live"; };
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/${service}";
@@ -117,7 +118,7 @@ in
           "= /api/health/live" = {
             proxyPass = "http://127.0.0.1:${toString cfg.port}";
             extraConfig = ''
-              ${lib.optionalString (homelab.services.slskd.healthCheckAllowFile != null) "include ${homelab.services.slskd.healthCheckAllowFile};"}
+              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_cache off;
               proxy_intercept_errors off;

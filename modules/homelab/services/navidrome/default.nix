@@ -21,6 +21,7 @@ in
 {
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption service;
+    healthCheck = import ../../monitoring/health-check-option.nix { inherit lib; path = "/ping"; };
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/${service}";
@@ -122,7 +123,7 @@ in
             proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.Port}";
             extraConfig = ''
               auth_request off;
-              ${lib.optionalString (homelab.services.slskd.healthCheckAllowFile != null) "include ${homelab.services.slskd.healthCheckAllowFile};"}
+              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_set_header X-User "";
               proxy_set_header X-Email "";

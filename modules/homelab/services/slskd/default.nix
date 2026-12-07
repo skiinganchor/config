@@ -28,14 +28,7 @@ in
       type = lib.types.str;
       default = "slskd.${homelab.baseDomain}";
     };
-    healthCheckAllowFile = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
-      default = null;
-      description = ''
-        Nginx include containing an allow rule for the monitoring host's
-        verified source IP. Without it, the health route denies all clients.
-      '';
-    };
+    healthCheck = import ../../monitoring/health-check-option.nix { inherit lib; path = "/health"; };
     environmentFile = lib.mkOption {
       description = ''
         File with slskd credentials. Only Soulseek-network credentials are
@@ -191,7 +184,7 @@ in
             proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.web.port}";
             extraConfig = ''
               auth_request off;
-              ${lib.optionalString (cfg.healthCheckAllowFile != null) "include ${cfg.healthCheckAllowFile};"}
+              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_cache off;
               proxy_intercept_errors off;
