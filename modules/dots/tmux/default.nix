@@ -51,7 +51,7 @@ let
         | awk '!seen[$0]++' \
         | ${fzf}/bin/fzf-nord --reverse --prompt='open> ' \
         | while read -r url; do
-            ${if pkgs.stdenv.isDarwin then "open" else "${pkgs.xdg-utils}/bin/xdg-open"} "$url" || true
+            ${pkgs.xdg-utils}/bin/xdg-open "$url" || true
           done
     '';
   };
@@ -61,11 +61,7 @@ let
   # the dimmed palette is the global default, the active pane overrides it with
   # the real theme colours. ghostty only exists on darwin, so the NixOS hosts fall
   # back to a stub carrying the same background (nord0) the script parses out.
-  nordTheme =
-    if pkgs.stdenv.isDarwin then
-      "${pkgs.ghostty-bin}/Applications/Ghostty.app/Contents/Resources/ghostty/themes/nord"
-    else
-      toString (pkgs.writeText "nord-theme" "background = #2e3440\n");
+  nordTheme = toString (pkgs.writeText "nord-theme" "background = #2e3440\n");
   paneDim = pkgs.writeShellScriptBin "tmux-pane-dim" ''
     theme=${nordTheme}
     tmux=${pkgs.tmux}/bin/tmux
