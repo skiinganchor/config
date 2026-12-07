@@ -16,7 +16,6 @@ let
     navidrome = "preferred-username";
     prowlarr = "user";
     slskd = "none";
-    sonarr = "user";
   };
   enabledConsumers = lib.filterAttrs (name: _: homelab.services.${name}.enable or false) consumerIdentities;
   consumers = lib.mapAttrs'

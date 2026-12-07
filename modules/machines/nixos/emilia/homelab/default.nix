@@ -98,6 +98,11 @@ in
         mode = "0400";
         restartUnits = [ "radarr.service" ];
       };
+      "sonarr/env-file" = {
+        owner = "root";
+        mode = "0400";
+        restartUnits = [ "sonarr.service" ];
+      };
       "slskd/env-file" = { };
       "stirling-pdf/env-file" = {
         restartUnits = [ "stirling-pdf.service" ];
@@ -335,7 +340,11 @@ in
         enable = true;
         environmentFile = config.sops.secrets."slskd/env-file".path;
       };
-      sonarr.enable = true;
+      sonarr = {
+        enable = true;
+        oidcAuthority = "https://${config.homelab.services.keycloak.url}/realms/sacred";
+        environmentFile = config.sops.secrets."sonarr/env-file".path;
+      };
       stirling-pdf = {
         enable = true;
         environmentFile = config.sops.secrets."stirling-pdf/env-file".path;

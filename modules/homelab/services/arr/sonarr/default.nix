@@ -2,7 +2,7 @@
 let
   service = "sonarr";
   cfg = config.homelab.services.${service};
-  homelab = config.homelab;
+  inherit (config) homelab;
 in
 {
   options.homelab.services.${service} = {
@@ -15,6 +15,14 @@ in
     url = lib.mkOption {
       type = lib.types.str;
       default = "${service}.${homelab.baseDomain}";
+    };
+    oidcAuthority = lib.mkOption {
+      type = lib.types.str;
+      description = "HTTPS issuer URL for Sonarr's OIDC provider.";
+    };
+    environmentFile = lib.mkOption {
+      type = lib.types.path;
+      description = "Environment file containing the OIDC client secret and authorized user identifier.";
     };
     homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
     homepage.name = lib.mkOption {
@@ -35,22 +43,55 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = lib.hasPrefix "https://" cfg.oidcAuthority && cfg.oidcAuthority != "https://";
+        message = "Sonarr requires an HTTPS OIDC authority.";
+      }
+      {
+        assertion = lib.versionAtLeast config.services.sonarr.package.version "5.0.0";
+        message = "Sonarr native OIDC requires Sonarr version 5 or newer.";
+      }
+    ];
+
     services.${service} = {
       enable = true;
       user = homelab.mainUser.name;
       group = homelab.mainUser.group;
-      settings.auth = {
-        # Delegate authentication to the reverse proxy (oauth2-proxy + Keycloak).
-        method = "External";
-        # Allow inter-service localhost API calls (e.g. from Prowlarr) to skip auth.
-        required = "DisabledForLocalAddresses";
+      environmentFiles = [ cfg.environmentFile ];
+      settings = {
+        auth = {
+          enabled = false;
+          method = "Oidc";
+          required = "Enabled";
+          inherit (cfg) oidcAuthority;
+          oidcClientId = "sonarr";
+          oidcScopes = "openid";
+          trustCgnatIpAddresses = false;
+        };
+        server = {
+          trustedNetworks = "127.0.0.1/32";
+          allowedHosts = lib.concatStringsSep "," [
+            cfg.url
+            "localhost"
+            "127.0.0.1"
+          ];
+        };
+        update.automatically = false;
       };
-      settings.server.allowedHosts = lib.concatStringsSep "," [
-        cfg.url
-        "localhost"
-        "127.0.0.1"
-      ];
     };
+
+    # Sonarr falls back to Forms when required OIDC credentials are absent.
+    systemd.services.sonarr.preStart = ''
+      clientSecret="''${SONARR__AUTH__OIDCCLIENTSECRET:-}"
+      userIdentifier="''${SONARR__AUTH__OIDCUSERIDENTIFIER:-}"
+
+      if [[ -z "''${clientSecret//[[:space:]]/}" ||
+            -z "''${userIdentifier//[[:space:]]/}" ]]; then
+        echo "Sonarr OIDC client secret and user identifier are required" >&2
+        exit 1
+      fi
+    '';
 
     services.nginx = {
       virtualHosts."${cfg.url}" = {
@@ -85,7 +126,27 @@ in
               add_header X-XSS-Protection "1; mode=block" always;
             '';
           };
-          "/".proxyPass = "http://127.0.0.1:8989";
+          "/" = {
+            proxyPass = "http://127.0.0.1:8989";
+            recommendedProxySettings = false;
+            proxyWebsockets = true;
+            extraConfig = ''
+              # Native OIDC authentication can generate large session cookies.
+              proxy_buffer_size 32k;
+              proxy_buffers 8 16k;
+              proxy_busy_buffers_size 64k;
+
+              # Use NGINX's validated client address and fixed public origin.
+              proxy_set_header Host ${cfg.url};
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $remote_addr;
+              proxy_set_header X-Forwarded-Host ${cfg.url};
+              proxy_set_header X-Forwarded-Proto https;
+              proxy_set_header X-Forwarded-Port 443;
+              proxy_set_header X-Forwarded-Server ${cfg.url};
+              proxy_set_header Forwarded "";
+            '';
+          };
         };
         sslCertificate = "/var/lib/acme/${config.homelab.baseDomain}/fullchain.pem";
         sslCertificateKey = "/var/lib/acme/${config.homelab.baseDomain}/key.pem";

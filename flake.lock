@@ -24,6 +24,26 @@
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
+      "inputs": {
+        "nixpkgs-lib": [
           "hermes-agent",
           "nixpkgs"
         ]
@@ -42,7 +62,7 @@
         "type": "github"
       }
     },
-    "flake-parts_2": {
+    "flake-parts_3": {
       "inputs": {
         "nixpkgs-lib": [
           "nixvim",
@@ -65,7 +85,7 @@
     },
     "hermes-agent": {
       "inputs": {
-        "flake-parts": "flake-parts",
+        "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "pyproject-build-systems": "pyproject-build-systems",
@@ -73,11 +93,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1796645691,
-        "narHash": "sha256-2CaCkabektcRqj7HdW3ApqaPWGS57iKGSqRiayTEGmU=",
+        "lastModified": 1796675786,
+        "narHash": "sha256-UGXdbgw+229RGCD5pLvuZ77BkBbTTBpqUWmrWhW+ufQ=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "ab79f71fbd3a2970efab5ec5c2c5f9c8cb4ce1f5",
+        "rev": "b18f78ef500a252a64349bf48109e280bddc3b6b",
         "type": "github"
       },
       "original": {
@@ -153,10 +173,10 @@
     "my-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796646722,
-        "narHash": "sha256-6IG77g3t0NvYfMJkEiDmSxB0z+Z1yiFvr123liOeHwU=",
+        "lastModified": 1796675837,
+        "narHash": "sha256-i2db3V7R1QOvhh4ERoWhcXT53ejBNAKS0HUVhU9313I=",
         "ref": "main",
-        "rev": "de64d873505cda19e0e10278d14c72e13a70f2bb",
+        "rev": "b78b3cf1c63ea9082a1f0946c7c5d0fb60167c27",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/skiinganchor/config-private.git"
@@ -186,11 +206,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1796646475,
-        "narHash": "sha256-3d1cdQUUxcAUfGn8oaN64XLQzDOYx2VTOotkXr+gRkY=",
+        "lastModified": 1796675460,
+        "narHash": "sha256-CYpipzVLnR/zvdY2Jf5LNA1D37xKOqL/edYeCz5bbw8=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "034e61b9fca0f4cdc5c9afa5900ac9f15ba2e1ac",
+        "rev": "16f0489681e0ee8d0fed4ba71b03d3e27120168a",
         "type": "github"
       },
       "original": {
@@ -285,7 +305,7 @@
     },
     "nixvim": {
       "inputs": {
-        "flake-parts": "flake-parts_2",
+        "flake-parts": "flake-parts_3",
         "nixpkgs": "nixpkgs_4",
         "systems": "systems_2"
       },
@@ -357,6 +377,7 @@
     "root": {
       "inputs": {
         "disko": "disko",
+        "flake-parts": "flake-parts",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "my-secrets": "my-secrets",
