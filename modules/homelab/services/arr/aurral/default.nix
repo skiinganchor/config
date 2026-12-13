@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, ... }:
 let
   service = "aurral";
   cfg = config.homelab.services.${service};
@@ -72,7 +72,7 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
-      package = pkgs.pkgs-master.aurral;
+      package = (import inputs.nixpkgs-aurral { inherit (pkgs.stdenv.hostPlatform) system; }).aurral;
       inherit (cfg) port openFirewall directories environmentFile;
       environment = cfg.environment // {
         LIBRARY_FOLDER = cfg.downloadDir;

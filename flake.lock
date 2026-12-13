@@ -204,6 +204,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-aurral": {
+      "locked": {
+        "lastModified": 1797097264,
+        "narHash": "sha256-25/ixlWcVtq6jPTXwRpxcHAC/XGXlLwvYvc5WVz0vfQ=",
+        "owner": "staticdev",
+        "repo": "nixpkgs",
+        "rev": "38f02db99bdc2d655a57a24059fa5529dd51ead4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "staticdev",
+        "ref": "aurral-3.4.0",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-master": {
       "locked": {
         "lastModified": 1797152003,
@@ -382,6 +398,7 @@
         "home-manager": "home-manager_2",
         "my-secrets": "my-secrets",
         "nixpkgs": "nixpkgs_2",
+        "nixpkgs-aurral": "nixpkgs-aurral",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixpkgs-update": "nixpkgs-update",
