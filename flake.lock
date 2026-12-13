@@ -93,11 +93,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1797151893,
-        "narHash": "sha256-WNWf8tdsf9U/ENOXv/eX0xXF9LRDi9HXtx2dHHERsSI=",
+        "lastModified": 1797179013,
+        "narHash": "sha256-tZVnrGmFA1PzRYJrQZlqzQ086sLn1eg9hz/4AZdslc8=",
         "owner": "NousResearch",
         "repo": "hermes-agent",
-        "rev": "1b023c483be5048c91d793397149ea4b42361aa0",
+        "rev": "05862f9e4026d618495db4df3da047d9c23c54f2",
         "type": "github"
       },
       "original": {
@@ -173,10 +173,10 @@
     "my-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1797152982,
-        "narHash": "sha256-VA7Xz2jV+AFAO+sTGsCHBFT8gs5KNLWfuLJ50je1enQ=",
+        "lastModified": 1797180054,
+        "narHash": "sha256-6QohVe7BJRpSVXZuNLZs1mUFnAcybh/DizU+WH9JjXc=",
         "ref": "main",
-        "rev": "119c2ad310eb7cc0654512f8ca2e02cf0e88f871",
+        "rev": "705efe4bacc39a3086f0430304c9cea8b18eebeb",
         "shallow": true,
         "type": "git",
         "url": "ssh://git@github.com/skiinganchor/config-private.git"
@@ -222,11 +222,11 @@
     },
     "nixpkgs-master": {
       "locked": {
-        "lastModified": 1797152003,
-        "narHash": "sha256-2qhoSvmn9ULewHTdclRsgbe4ixWmteg2VXq8sHC9J3E=",
+        "lastModified": 1797179556,
+        "narHash": "sha256-6UAFQSsR97W+IgeVaCwKLav0mkJDBYC7nbdFt+7CDog=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "7bf5c65ca25b070359189b8c698492f2b6fa4349",
+        "rev": "7d742a82d99dcd3c66c72760c97f9d3964d8043e",
         "type": "github"
       },
       "original": {

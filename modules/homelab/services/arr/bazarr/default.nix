@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   service = "bazarr";
   cfg = config.homelab.services.${service};
@@ -37,6 +37,8 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
+      # TODO: Return to stable after verifying the deployed version is not newer.
+      package = pkgs.pkgs-master.bazarr;
       user = homelab.mainUser.name;
       group = homelab.mainUser.group;
     };
