@@ -73,6 +73,11 @@ in
     services.${service} = {
       enable = true;
       package = (import inputs.nixpkgs-aurral { inherit (pkgs.stdenv.hostPlatform) system; }).aurral;
+      plugins = with pkgs.pkgs-master.aurralPlugins; [
+        lidarr
+        metadata
+        organizer
+      ];
       inherit (cfg) port openFirewall directories environmentFile;
       environment = cfg.environment // {
         LIBRARY_FOLDER = cfg.downloadDir;
@@ -96,7 +101,6 @@ in
         # Preserve the address family allowed by the previously imported module.
         RestrictAddressFamilies = [ "AF_NETLINK" ];
         BindPaths = lib.mkForce [ ];
-        BindReadOnlyPaths = lib.mkForce [ ];
         ProtectSystem = lib.mkForce "full";
         StateDirectoryMode = "0700";
       };
