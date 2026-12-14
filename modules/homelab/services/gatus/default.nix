@@ -58,7 +58,10 @@ let
       );
   endpoints = lib.attrValues endpointsByName;
   configFile = (pkgs.formats.yaml { }).generate "gatus.yaml" {
-    web = { inherit port; };
+    web = {
+      inherit port;
+      read-buffer-size = 32768;
+    };
     inherit endpoints;
   };
 in
