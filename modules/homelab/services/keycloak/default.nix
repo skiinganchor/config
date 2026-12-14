@@ -11,7 +11,6 @@ let
   # Apply authentication and derive the redirect allowlist from the same
   # enabled services and their existing virtual host options.
   consumerIdentities = {
-    bazarr = "user";
     lidarr = "user";
     navidrome = "preferred-username";
     prowlarr = "user";

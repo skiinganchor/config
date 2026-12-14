@@ -60,6 +60,16 @@ in
       "aurral/env-file" = {
         restartUnits = [ "aurral.service" ];
       };
+      "bazarr/oidc-allowed-subjects" = {
+        owner = "root";
+        mode = "0400";
+        restartUnits = [ "bazarr.service" ];
+      };
+      "bazarr/oidc-client-secret" = {
+        owner = "root";
+        mode = "0400";
+        restartUnits = [ "bazarr.service" ];
+      };
       "db-password" = { };
       "fail2ban/ignoreip" = {
         owner = "root";
@@ -150,6 +160,10 @@ in
     # Otherwise setupSecrets installs the template during activation, before
     # services start. Keep the same ordering if systemd activation is enabled.
     nginx = {
+      requires = lib.optionals config.sops.useSystemdActivation [ "sops-install-secrets.service" ];
+      after = lib.optionals config.sops.useSystemdActivation [ "sops-install-secrets.service" ];
+    };
+    bazarr = {
       requires = lib.optionals config.sops.useSystemdActivation [ "sops-install-secrets.service" ];
       after = lib.optionals config.sops.useSystemdActivation [ "sops-install-secrets.service" ];
     };
@@ -246,7 +260,12 @@ in
         };
         environmentFile = config.sops.secrets."aurral/env-file".path;
       };
-      bazarr.enable = true;
+      bazarr = {
+        enable = true;
+        oidcAuthority = "https://${config.homelab.services.keycloak.url}/realms/sacred";
+        oidcAllowedSubjectsFile = config.sops.secrets."bazarr/oidc-allowed-subjects".path;
+        oidcClientSecretFile = config.sops.secrets."bazarr/oidc-client-secret".path;
+      };
       deluge.enable = false;
       fail2ban.enable = true;
       hermes-agent = {
