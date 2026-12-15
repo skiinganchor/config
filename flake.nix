@@ -11,8 +11,6 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
-    # Temporary Aurral upgrade: https://github.com/NixOS/nixpkgs/pull/601436
-    nixpkgs-aurral.url = "github:staticdev/nixpkgs/aurral-3.4.0";
     nixpkgs-update.url = "github:nix-community/nixpkgs-update";
     nixvim.url = "github:nix-community/nixvim/nixos-26.11";
     home-manager = {

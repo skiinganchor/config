@@ -1,4 +1,4 @@
-{ config, inputs, lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
   service = "aurral";
   cfg = config.homelab.services.${service};
@@ -72,7 +72,7 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
-      package = (import inputs.nixpkgs-aurral { inherit (pkgs.stdenv.hostPlatform) system; }).aurral;
+      package = pkgs.pkgs-master.aurral;
       plugins = with pkgs.pkgs-master.aurralPlugins; [
         lidarr
         metadata
