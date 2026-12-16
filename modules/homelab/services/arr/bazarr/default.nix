@@ -117,7 +117,16 @@ in
     services.${service} = {
       enable = true;
       # TODO: Return to stable after verifying the deployed version is not newer.
-      package = pkgs.pkgs-master.bazarr;
+      #package = pkgs.pkgs-master.bazarr;
+      # TODO: Remove once Bazarr releases the fix for #3828.
+      package = pkgs.pkgs-master.bazarr.overrideAttrs (oldAttrs: {
+        patches = (oldAttrs.patches or [ ]) ++ [
+          (pkgs.fetchpatch {
+            url = "https://github.com/morpheus65535/bazarr/commit/e02344949d9a31fa9127013fc92792b1212447f0.patch";
+            hash = "sha256-Cv7DySNyi2P/hL59PpsGE2W6otFIAs2KcJWmFfmt7PA=";
+          })
+        ];
+      });
       user = homelab.mainUser.name;
       group = homelab.mainUser.group;
       openFirewall = false;
