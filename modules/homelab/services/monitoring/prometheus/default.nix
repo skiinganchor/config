@@ -1,6 +1,7 @@
-{ config
-, lib
-, ...
+{
+  config,
+  lib,
+  ...
 }:
 let
   service = "prometheus";
@@ -80,7 +81,10 @@ in
       };
       default = { };
     };
-    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Prometheus";
@@ -140,7 +144,10 @@ in
       configuration = {
         route = {
           receiver = "default";
-          group_by = [ "alertname" "instance" ];
+          group_by = [
+            "alertname"
+            "instance"
+          ];
           group_wait = "30s";
           group_interval = "5m";
           repeat_interval = "4h";

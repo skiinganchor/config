@@ -1,4 +1,11 @@
-{ config, lib, my-secrets, pkgs, sops-nix, ... }:
+{
+  config,
+  lib,
+  my-secrets,
+  pkgs,
+  sops-nix,
+  ...
+}:
 let
   mainUserName = "share";
   mainUserGroup = "users";
@@ -52,7 +59,9 @@ in
   users.groups.aurral.gid = 1201;
 
   # The NFS server manages the curated library and its ACLs.
-  systemd.tmpfiles.settings.navidromeDirs.${config.homelab.services.navidrome.musicDir} = lib.mkForce { };
+  systemd.tmpfiles.settings.navidromeDirs.${config.homelab.services.navidrome.musicDir} =
+    lib.mkForce
+      { };
 
   sops = {
     secrets = {
@@ -149,7 +158,10 @@ in
     aurral = lib.mkIf config.services.aurral.enable {
       # slskd creates the completed-download directory in its pre-start hook.
       after = lib.optionals config.services.slskd.enable [ "slskd.service" ];
-      unitConfig.RequiresMountsFor = [ "/mnt/media/music/library" "/mnt/media/music/import" ];
+      unitConfig.RequiresMountsFor = [
+        "/mnt/media/music/library"
+        "/mnt/media/music/import"
+      ];
       serviceConfig = {
         # landrun execs the upstream command, keeping catatonit as PID 1.
         ExecStart = lib.mkForce "${aurralLandlock} ${lib.getExe pkgs.catatonit} -- ${lib.getExe config.services.aurral.package}";
@@ -200,7 +212,12 @@ in
           remotePath = "/media";
           localPath = "/mnt/media";
           fsType = "nfs";
-          options = [ "rw" "hard" "intr" "vers=4.1" ];
+          options = [
+            "rw"
+            "hard"
+            "intr"
+            "vers=4.1"
+          ];
           owner = mainUserName;
           group = mainUserGroup;
         };
@@ -209,7 +226,12 @@ in
           remotePath = "/ndata";
           localPath = "/mnt/nextcloud";
           fsType = "nfs";
-          options = [ "rw" "hard" "intr" "vers=4.1" ];
+          options = [
+            "rw"
+            "hard"
+            "intr"
+            "vers=4.1"
+          ];
           owner = "nextcloud";
           group = "nextcloud";
         };
@@ -223,12 +245,20 @@ in
       # slskd's socket proxy bridges the host and WireGuard namespaces.
       aurral.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.aurral.port}/api/health/live";
       bazarr.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.bazarr.settings.general.port}/api/system/ping";
-      lidarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.lidarr.url}.locations."/".proxyPass}/ping";
+      lidarr.homepage.siteMonitor = "${
+        config.services.nginx.virtualHosts.${config.homelab.services.lidarr.url}.locations."/".proxyPass
+      }/ping";
       navidrome.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.navidrome.settings.Port}/ping";
-      prowlarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.prowlarr.url}.locations."/".proxyPass}/ping";
-      radarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.radarr.url}.locations."/".proxyPass}/ping";
+      prowlarr.homepage.siteMonitor = "${
+        config.services.nginx.virtualHosts.${config.homelab.services.prowlarr.url}.locations."/".proxyPass
+      }/ping";
+      radarr.homepage.siteMonitor = "${
+        config.services.nginx.virtualHosts.${config.homelab.services.radarr.url}.locations."/".proxyPass
+      }/ping";
       slskd.homepage.siteMonitor = "http://127.0.0.1:${toString config.services.slskd.settings.web.port}/health";
-      sonarr.homepage.siteMonitor = "${config.services.nginx.virtualHosts.${config.homelab.services.sonarr.url}.locations."/".proxyPass}/ping";
+      sonarr.homepage.siteMonitor = "${
+        config.services.nginx.virtualHosts.${config.homelab.services.sonarr.url}.locations."/".proxyPass
+      }/ping";
 
       # These entries have no verified unauthenticated health URL reachable
       # from Homepage. A login page or redirect is not an application check.
@@ -302,7 +332,10 @@ in
         # ip_range_blacklist drops 127.0.0.0/8. Whitelist the loopback the
         # push actually targets; the LAN IP covers the path if /etc/hosts
         # ever stops shadowing it.
-        ipRangeWhitelist = [ "127.0.0.1" "192.168.31.21" ];
+        ipRangeWhitelist = [
+          "127.0.0.1"
+          "192.168.31.21"
+        ];
         mas = {
           enable = true;
           encryptionSecretFile = config.sops.secrets."matrix/mas/encryption".path;

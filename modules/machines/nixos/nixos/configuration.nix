@@ -1,4 +1,12 @@
-{ config, lib, my-secrets, nixpkgsUpdate, pkgs, sops-nix, ... }:
+{
+  config,
+  lib,
+  my-secrets,
+  nixpkgsUpdate,
+  pkgs,
+  sops-nix,
+  ...
+}:
 let
   secretsPath = builtins.toString my-secrets;
 in

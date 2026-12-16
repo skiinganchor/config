@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service = "stirling-pdf";
   cfg = config.homelab.services.${service};
@@ -15,7 +20,10 @@ in
       type = lib.types.path;
       description = "Environment file containing the Stirling PDF Keycloak client secret and initial admin credentials.";
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Stirling PDF";

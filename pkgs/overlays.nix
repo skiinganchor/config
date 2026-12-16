@@ -1,4 +1,9 @@
-{ nixpkgs, nixpkgs-master, nixpkgs-unstable, ... }:
+{
+  nixpkgs,
+  nixpkgs-master,
+  nixpkgs-unstable,
+  ...
+}:
 let
   overlayConfig = {
     config.allowUnfree = true;

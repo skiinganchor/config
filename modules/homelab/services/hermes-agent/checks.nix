@@ -1,6 +1,12 @@
-{ inputs, lib, self, ... }:
 {
-  perSystem = { pkgs, system, ... }:
+  inputs,
+  lib,
+  self,
+  ...
+}:
+{
+  perSystem =
+    { pkgs, system, ... }:
     lib.optionalAttrs (system == "x86_64-linux") {
       checks.hermes-agent =
         let

@@ -1,7 +1,8 @@
-{ pkgs
-, lib
-, config
-, ...
+{
+  pkgs,
+  lib,
+  config,
+  ...
 }:
 let
   providers = builtins.toFile "providers.json" (builtins.readFile ./providers.json);
@@ -13,14 +14,16 @@ let
   clientConfig = {
     "m.identity_server".base_url = "https://vector.im";
     "m.homeserver".base_url = "https://${cfg.url}";
-  } // lib.optionalAttrs cfg.calls.enable {
+  }
+  // lib.optionalAttrs cfg.calls.enable {
     "org.matrix.msc4143.rtc_foci" = [
       {
         type = "livekit";
         livekit_service_url = "https://${cfg.url}/livekit/jwt";
       }
     ];
-  } // lib.optionalAttrs cfg.mas.enable {
+  }
+  // lib.optionalAttrs cfg.mas.enable {
     "org.matrix.msc2965.authentication" = {
       issuer = "https://${cfg.mas.url}/";
       account = "https://${cfg.mas.url}/account/";
@@ -213,7 +216,8 @@ in
           "/" = {
             extraConfig = "return 404;";
           };
-        } // lib.optionalAttrs cfg.calls.enable {
+        }
+        // lib.optionalAttrs cfg.calls.enable {
           "~ ^/livekit/jwt/(sfu/get|healthz)$" = {
             extraConfig = ''
               rewrite ^/livekit/jwt/(.*) /$1 break;
@@ -252,7 +256,8 @@ in
           msc4140_enabled = true;
           msc4222_enabled = true;
           msc3266_enabled = true;
-        } // lib.optionalAttrs cfg.calls.enable {
+        }
+        // lib.optionalAttrs cfg.calls.enable {
           msc4143_enabled = true;
         };
         max_event_delay_duration = "24h";
@@ -267,7 +272,11 @@ in
             issuer = "https://${hl.services.keycloak.url}/realms/sacred";
             client_id = "synapse";
             client_secret_path = cfg.oidcClientSecretFile;
-            scopes = [ "openid" "profile" "email" ];
+            scopes = [
+              "openid"
+              "profile"
+              "email"
+            ];
             user_mapping_provider.config = {
               localpart_template = "{{ user.preferred_username }}";
               display_name_template = "{{ user.name }}";

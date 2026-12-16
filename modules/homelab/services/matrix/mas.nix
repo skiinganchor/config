@@ -40,7 +40,8 @@ in
         encryption = mas.encryptionSecretFile;
         synapse-shared-secret = mas.sharedSecretFile;
         upstream-oauth2-client-secret = mas.upstreamOAuth2.clientSecretFile;
-      } // signingKeyCredentials;
+      }
+      // signingKeyCredentials;
       settings = {
         http = {
           public_base = "https://${mas.url}/";
@@ -81,11 +82,9 @@ in
         };
         secrets = {
           encryption_file = credentialPath "encryption";
-          keys = lib.imap0
-            (i: _: {
-              key_file = credentialPath "signing-key-${toString i}";
-            })
-            mas.signingKeyFiles;
+          keys = lib.imap0 (i: _: {
+            key_file = credentialPath "signing-key-${toString i}";
+          }) mas.signingKeyFiles;
         };
         passwords = {
           enabled = false;
@@ -145,15 +144,20 @@ in
       };
     };
 
-    services.nginx.virtualHosts."${cfg.url}".locations."~ ^/_matrix/client/(.*)/(login|logout|refresh)" = {
-      proxyPass = "http://127.0.0.1:${toString mas.port}";
-      extraConfig = ''
-        proxy_http_version 1.1;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      '';
-    };
+    services.nginx.virtualHosts."${cfg.url
+    }".locations."~ ^/_matrix/client/(.*)/(login|logout|refresh)" =
+      {
+        proxyPass = "http://127.0.0.1:${toString mas.port}";
+        extraConfig = ''
+          proxy_http_version 1.1;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        '';
+      };
 
-    homelab.services.matrix.monitoredServices = [ "matrix-synapse" "matrix-authentication-service" ];
+    homelab.services.matrix.monitoredServices = [
+      "matrix-synapse"
+      "matrix-authentication-service"
+    ];
 
     services.matrix-synapse.settings.matrix_authentication_service = {
       enabled = true;

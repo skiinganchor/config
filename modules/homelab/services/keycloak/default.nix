@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   service = "keycloak";
@@ -16,10 +17,12 @@ let
     prowlarr = "user";
     slskd = "none";
   };
-  enabledConsumers = lib.filterAttrs (name: _: homelab.services.${name}.enable or false) consumerIdentities;
-  consumers = lib.mapAttrs'
-    (name: identity: lib.nameValuePair homelab.services.${name}.url identity)
-    enabledConsumers;
+  enabledConsumers = lib.filterAttrs (
+    name: _: homelab.services.${name}.enable or false
+  ) consumerIdentities;
+  consumers = lib.mapAttrs' (
+    name: identity: lib.nameValuePair homelab.services.${name}.url identity
+  ) enabledConsumers;
   consumerHosts = builtins.attrNames consumers;
   oauth2Nginx = import ./oauth2-nginx.nix { inherit config consumerHosts pkgs; };
 in
@@ -30,7 +33,10 @@ in
       type = lib.types.str;
       default = "friend.${homelab.baseDomain}";
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Keycloak";
@@ -66,13 +72,17 @@ in
           message = "OAuth2 Proxy consumers require Keycloak and its OAuth2 Proxy environment file.";
         }
         {
-          assertion = !(cfg.enable && oauth2Enabled) || lib.all
-            (host: host != homelab.baseDomain
-              && lib.hasSuffix ".${homelab.baseDomain}" host
-              && builtins.match "[a-z0-9-]+(\\.[a-z0-9-]+)+" host != null)
-            ([ cfg.url ] ++ consumerHosts)
-          && !(lib.elem cfg.url consumerHosts)
-          && builtins.length consumerHosts == builtins.length (builtins.attrNames enabledConsumers);
+          assertion =
+            !(cfg.enable && oauth2Enabled)
+            ||
+              lib.all (
+                host:
+                host != homelab.baseDomain
+                && lib.hasSuffix ".${homelab.baseDomain}" host
+                && builtins.match "[a-z0-9-]+(\\.[a-z0-9-]+)+" host != null
+              ) ([ cfg.url ] ++ consumerHosts)
+              && !(lib.elem cfg.url consumerHosts)
+              && builtins.length consumerHosts == builtins.length (builtins.attrNames enabledConsumers);
           message = "OAuth2 Proxy requires distinct DNS virtual hosts under the shared cookie domain.";
         }
       ];
@@ -170,7 +180,8 @@ in
           locations = lib.optionalAttrs oauth2Enabled oauth2Nginx.browserLocations // {
             "/" = {
               proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.http-port}";
-            } // lib.optionalAttrs oauth2Enabled {
+            }
+            // lib.optionalAttrs oauth2Enabled {
               recommendedProxySettings = false;
               extraConfig = oauth2Nginx.forwardedHeaders cfg.url;
             };

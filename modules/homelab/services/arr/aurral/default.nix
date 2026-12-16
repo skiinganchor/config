@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service = "aurral";
   cfg = config.homelab.services.${service};
@@ -8,7 +13,10 @@ in
 {
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption service;
-    healthCheck = import ../../../monitoring/health-check-option.nix { inherit lib; path = "/api/health/live"; };
+    healthCheck = import ../../../monitoring/health-check-option.nix {
+      inherit lib;
+      path = "/api/health/live";
+    };
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/${service}";
@@ -49,7 +57,10 @@ in
       default = false;
     };
     homepage = {
-      siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+      siteMonitor = import ../../homepage/site-monitor-option.nix {
+        inherit lib;
+        inherit (cfg) url;
+      };
       name = lib.mkOption {
         type = lib.types.str;
         default = "Aurral";
@@ -78,11 +89,17 @@ in
         metadata
         organizer
       ];
-      inherit (cfg) port openFirewall directories environmentFile;
+      inherit (cfg)
+        port
+        openFirewall
+        directories
+        environmentFile
+        ;
       environment = cfg.environment // {
         LIBRARY_FOLDER = cfg.downloadDir;
-        FILE_BROWSE_ROOTS = cfg.environment.FILE_BROWSE_ROOTS or
-          (lib.concatStringsSep "," (lib.unique (cfg.directories ++ [ cfg.downloadDir ])));
+        FILE_BROWSE_ROOTS =
+          cfg.environment.FILE_BROWSE_ROOTS
+            or (lib.concatStringsSep "," (lib.unique (cfg.directories ++ [ cfg.downloadDir ])));
       };
       dataDir = cfg.configDir;
     };
@@ -122,7 +139,9 @@ in
           "= /api/health/live" = {
             proxyPass = "http://127.0.0.1:${toString cfg.port}";
             extraConfig = ''
-              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
+              ${lib.optionalString (
+                homelab.monitoring.healthCheckAllowFile != null
+              ) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_cache off;
               proxy_intercept_errors off;

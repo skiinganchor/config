@@ -1,4 +1,10 @@
-{ pkgs, lib, config, inputs, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  inputs,
+  ...
+}:
 
 {
   cachix.enable = false;
@@ -11,7 +17,7 @@
   # https://devenv.sh/packages/
   packages = [
     pkgs.git
-    pkgs.nixpkgs-fmt
+    pkgs.nixfmt
     pkgs.nil
     pkgs.statix
     pkgs.nix-tree
@@ -33,11 +39,12 @@
     echo hello from $GREET
   '';
 
-  enterShell = "" +
-    "  echo 'NixOS config project environment ready!'\n" +
-    "  echo 'Use `nixpkgs-fmt` to format your Nix code.'\n" +
-    "  echo 'Use `statix` to lint your Nix code.'\n" +
-    "  echo 'Use `nil` for Nix LSP support in your editor.'\n";
+  enterShell =
+    ""
+    + "  echo 'NixOS config project environment ready!'\n"
+    + "  echo 'Use `nixfmt` to format your Nix code.'\n"
+    + "  echo 'Use `statix` to lint your Nix code.'\n"
+    + "  echo 'Use `nil` for Nix LSP support in your editor.'\n";
 
   # https://devenv.sh/tasks/
   # no need
@@ -54,7 +61,7 @@
   # https://devenv.sh/git-hooks/
   git-hooks.hooks = {
     check-added-large-files.enable = false;
-    nixpkgs-fmt = {
+    nixfmt = {
       enable = true;
       args = [ "--check" ];
     };

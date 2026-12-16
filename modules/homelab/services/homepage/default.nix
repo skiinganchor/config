@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   service = "homepage-dashboard";
@@ -47,10 +48,12 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
-    assertions = [{
-      assertion = lib.versionAtLeast config.services.${service}.package.version "2.0.0";
-      message = "Homepage's built-in OIDC authentication requires homepage-dashboard 2.0 or newer.";
-    }];
+    assertions = [
+      {
+        assertion = lib.versionAtLeast config.services.${service}.package.version "2.0.0";
+        message = "Homepage's built-in OIDC authentication requires homepage-dashboard 2.0 or newer.";
+      }
+    ];
     services.glances.enable = true;
     services.${service} = {
       enable = true;
@@ -133,28 +136,26 @@ in
           homepageServices =
             x:
             # No `url` means no web UI, so there is nothing to link to.
-            (lib.attrsets.filterAttrs
-              (
-                _name: value:
-                (value.enable or false) && value ? homepage && value.homepage.category == x && value ? url
-              )
-              homelab.services);
+            (lib.attrsets.filterAttrs (
+              _name: value:
+              (value.enable or false) && value ? homepage && value.homepage.category == x && value ? url
+            ) homelab.services);
         in
-        lib.lists.forEach homepageCategories
-          (cat: {
-            "${cat}" =
-              lib.lists.forEach (lib.attrsets.mapAttrsToList (name: _value: name) (homepageServices "${cat}"))
-                (x: {
-                  "${hl.${x}.homepage.name}" = {
-                    icon = hl.${x}.homepage.icon;
-                    description = hl.${x}.homepage.description;
-                    href = "https://${hl.${x}.url}";
-                  } // lib.optionalAttrs ((hl.${x}.homepage.siteMonitor or "https://${hl.${x}.url}") != null) {
-                    siteMonitor = hl.${x}.homepage.siteMonitor or "https://${hl.${x}.url}";
-                  };
-                });
-          })
-        ++ [{ Misc = cfg.misc; }]
+        lib.lists.forEach homepageCategories (cat: {
+          "${cat}" =
+            lib.lists.forEach (lib.attrsets.mapAttrsToList (name: _value: name) (homepageServices "${cat}"))
+              (x: {
+                "${hl.${x}.homepage.name}" = {
+                  icon = hl.${x}.homepage.icon;
+                  description = hl.${x}.homepage.description;
+                  href = "https://${hl.${x}.url}";
+                }
+                // lib.optionalAttrs ((hl.${x}.homepage.siteMonitor or "https://${hl.${x}.url}") != null) {
+                  siteMonitor = hl.${x}.homepage.siteMonitor or "https://${hl.${x}.url}";
+                };
+              });
+        })
+        ++ [ { Misc = cfg.misc; } ]
         ++ [
           {
             Glances =

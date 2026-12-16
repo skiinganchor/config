@@ -1,11 +1,18 @@
-{ self, config, pkgs, ... }:
+{
+  self,
+  config,
+  pkgs,
+  ...
+}:
 let
   homelab = config.homelab;
   user = "wookie";
 in
 {
   config = {
-    sops.secrets."admin-user-password" = { neededForUsers = true; };
+    sops.secrets."admin-user-password" = {
+      neededForUsers = true;
+    };
 
     # admin user
     users.users."${user}" = {
@@ -19,7 +26,8 @@ in
     };
 
     home-manager.users = {
-      "${user}" = { ... }:
+      "${user}" =
+        { ... }:
         {
           home = {
             username = user;

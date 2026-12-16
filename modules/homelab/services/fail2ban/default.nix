@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   service = "fail2ban";
@@ -44,12 +45,14 @@ in
 
     environment.etc = {
       # Adapted failregex for syslogs
-      "fail2ban/filter.d/nextcloud.local".text = pkgs.lib.mkDefault (pkgs.lib.mkAfter ''
-        [Definition]
-        failregex = ^.*"remoteAddr":"<HOST>".*"message":"Login failed:
-                    ^.*"remoteAddr":"<HOST>".*"message":"Two-factor challenge failed:
-                    ^.*"remoteAddr":"<HOST>".*"message":"Trusted domain error.
-      '');
+      "fail2ban/filter.d/nextcloud.local".text = pkgs.lib.mkDefault (
+        pkgs.lib.mkAfter ''
+          [Definition]
+          failregex = ^.*"remoteAddr":"<HOST>".*"message":"Login failed:
+                      ^.*"remoteAddr":"<HOST>".*"message":"Two-factor challenge failed:
+                      ^.*"remoteAddr":"<HOST>".*"message":"Trusted domain error.
+        ''
+      );
     };
   };
 }

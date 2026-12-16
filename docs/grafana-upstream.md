@@ -136,7 +136,7 @@ Checked the pinned NixOS 26.05 source (`f68407657ad2`) and sops-nix
   passed. Existing proxy-header hash sizing warnings were nonfatal.
 - The same test rejected a missing runtime include. Address validation uses
   Nginx's normal upstream parsing; there is no separate IP-only validation block.
-- `nixpkgs-fmt` and `prek run --all-files`: passed.
+- `nixfmt` and `prek run --all-files`: passed.
 - `statix check`: existing repository findings remain; comparing the two changed
   Nix files with HEAD showed the same diagnostic codes and counts.
 

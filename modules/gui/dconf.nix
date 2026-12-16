@@ -53,15 +53,13 @@ in
     }
     # Keyboard layout
     {
-      "org/gnome/desktop/input-sources".sources =
-        map
-          (k:
-            lib.hm.gvariant.mkTuple [
-              "xkb"
-              (k.layout + (if k.variant != null then "+" + k.variant else ""))
-            ]
-          )
-          homelab.dconf.keyboardLayout;
+      "org/gnome/desktop/input-sources".sources = map (
+        k:
+        lib.hm.gvariant.mkTuple [
+          "xkb"
+          (k.layout + (if k.variant != null then "+" + k.variant else ""))
+        ]
+      ) homelab.dconf.keyboardLayout;
     }
     # Show lock-screen notifications
     {
@@ -85,7 +83,8 @@ in
       "org/gnome/settings-daemon/plugins/power" = {
         sleep-inactive-ac-type = if homelab.dconf.suspend then "suspend" else "nothing";
         sleep-inactive-battery-type = if homelab.dconf.suspend then "suspend" else "nothing";
-      } // lib.optionalAttrs (!homelab.dconf.suspend) {
+      }
+      // lib.optionalAttrs (!homelab.dconf.suspend) {
         sleep-inactive-ac-timeout = lib.hm.gvariant.mkUint32 0;
         sleep-inactive-battery-timeout = lib.hm.gvariant.mkUint32 0;
       };

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service = "seerr";
   cfg = config.homelab.services.${service};
@@ -15,7 +20,10 @@ in
       type = lib.types.port;
       default = 5055;
     };
-    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Seerr";

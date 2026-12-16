@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   homelab = config.homelab;
@@ -27,7 +28,10 @@ in
         "deluged"
       ];
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Deluge";

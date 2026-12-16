@@ -1,7 +1,8 @@
-{ inputs
-, lib
-, self
-, ...
+{
+  inputs,
+  lib,
+  self,
+  ...
 }:
 let
   stateVersion = "25.11";
@@ -20,9 +21,7 @@ let
     ../../../src/base.nix
   ];
 
-  optionalLocalModules =
-    paths:
-    map import (builtins.filter builtins.pathExists paths);
+  optionalLocalModules = paths: map import (builtins.filter builtins.pathExists paths);
 
   defaultSpecialArgs = {
     inherit self inputs stateVersion;
@@ -30,20 +29,17 @@ let
   };
 
   mkHost =
-    { modules
-    , localModules ? [ ]
-    , extraSpecialArgs ? { }
-    ,
+    {
+      modules,
+      localModules ? [ ],
+      extraSpecialArgs ? { },
     }:
     inputs.nixpkgs.lib.nixosSystem {
       system = systemArch.amd;
 
       specialArgs = defaultSpecialArgs // extraSpecialArgs;
 
-      modules =
-        modules
-        ++ defaultModules
-        ++ optionalLocalModules localModules;
+      modules = modules ++ defaultModules ++ optionalLocalModules localModules;
     };
 
 in

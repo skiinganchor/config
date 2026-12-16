@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   service = "navidrome";
@@ -21,7 +22,10 @@ in
 {
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption service;
-    healthCheck = import ../../monitoring/health-check-option.nix { inherit lib; path = "/ping"; };
+    healthCheck = import ../../monitoring/health-check-option.nix {
+      inherit lib;
+      path = "/ping";
+    };
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/${service}";
@@ -43,7 +47,10 @@ in
         '''
       '';
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Navidrome";
@@ -69,11 +76,9 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
-    systemd.services.navidrome.serviceConfig.EnvironmentFile = lib.mkIf
-      (
-        cfg.environmentFile != null
-      )
-      cfg.environmentFile;
+    systemd.services.navidrome.serviceConfig.EnvironmentFile = lib.mkIf (
+      cfg.environmentFile != null
+    ) cfg.environmentFile;
     # Fix for namespace error with NFS mount forcefully disable the conflicting upstream sandboxing potentially added.
     systemd.services.navidrome.serviceConfig = {
       RootDirectory = lib.mkForce "";
@@ -123,7 +128,9 @@ in
             proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.Port}";
             extraConfig = ''
               auth_request off;
-              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
+              ${lib.optionalString (
+                homelab.monitoring.healthCheckAllowFile != null
+              ) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_set_header X-User "";
               proxy_set_header X-Email "";

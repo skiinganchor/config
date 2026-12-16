@@ -1,4 +1,8 @@
-{ config, consumerHosts, pkgs }:
+{
+  config,
+  consumerHosts,
+  pkgs,
+}:
 let
   inherit (pkgs) lib;
   cfg = config.homelab.services.keycloak;
@@ -103,7 +107,8 @@ in
       js_header_filter oauth2.checkCallbackRedirect;
     '';
     "= /oauth2/sign_out" = browserEndpoint "/oauth2/sign_out?rd=/" ''set $args "";'';
-    "= /oauth2/sign_out_sso" = browserEndpoint "/oauth2/sign_out?rd=${authOrigin}/realms/sacred/protocol/openid-connect/logout" ''set $args "";'';
+    "= /oauth2/sign_out_sso" =
+      browserEndpoint "/oauth2/sign_out?rd=${authOrigin}/realms/sacred/protocol/openid-connect/logout" ''set $args "";'';
   };
 
   consumer = identity: {
@@ -126,7 +131,9 @@ in
 
           ${forwardedHeaders "$server_name"}
           ${lib.optionalString (identity != "none") ''
-            auth_request_set $oauth2_user $upstream_http_x_auth_request_${builtins.replaceStrings [ "-" ] [ "_" ] identity};
+            auth_request_set $oauth2_user $upstream_http_x_auth_request_${
+              builtins.replaceStrings [ "-" ] [ "_" ] identity
+            };
             auth_request_set $oauth2_email $upstream_http_x_auth_request_email;
           ''}
           proxy_set_header X-User ${if identity == "none" then ''""'' else "$oauth2_user"};

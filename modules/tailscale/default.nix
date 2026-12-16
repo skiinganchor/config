@@ -1,7 +1,8 @@
 # Not used anymore
-{ config
-, pkgs
-, ...
+{
+  config,
+  pkgs,
+  ...
 }:
 {
   sops.secrets.tailscale-auth-key = { };

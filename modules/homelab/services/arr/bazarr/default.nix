@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service = "bazarr";
   cfg = config.homelab.services.${service};
@@ -58,7 +63,10 @@ in
         line. Blank lines and surrounding whitespace are ignored.
       '';
     };
-    healthCheck = import ../../../monitoring/health-check-option.nix { inherit lib; path = "/api/system/ping"; };
+    healthCheck = import ../../../monitoring/health-check-option.nix {
+      inherit lib;
+      path = "/api/system/ping";
+    };
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/${service}";
@@ -67,7 +75,10 @@ in
       type = lib.types.str;
       default = "${service}.${homelab.baseDomain}";
     };
-    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Bazarr";
@@ -92,7 +103,9 @@ in
         message = "Bazarr native OIDC requires version 1.6.3 or newer.";
       }
       {
-        assertion = builtins.match "https://[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*(\\.[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*)*(:[0-9]+)?(/[^?#[:space:]]*)?" cfg.oidcAuthority != null;
+        assertion =
+          builtins.match "https://[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*(\\.[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*)*(:[0-9]+)?(/[^?#[:space:]]*)?" cfg.oidcAuthority
+          != null;
         message = "Bazarr OIDC requires a valid HTTPS issuer without a query or fragment.";
       }
       {
@@ -100,15 +113,19 @@ in
         message = "Bazarr OIDC requires a nonempty client ID.";
       }
       {
-        assertion = cfg.oidcClientSecretFile != null && !(lib.hasPrefix "/nix/store/" (toString cfg.oidcClientSecretFile));
+        assertion =
+          cfg.oidcClientSecretFile != null
+          && !(lib.hasPrefix "/nix/store/" (toString cfg.oidcClientSecretFile));
         message = "Bazarr OIDC requires a client secret file outside the Nix store.";
       }
       {
-        assertion = cfg.oidcAllowedSubjectsFile != null && lib.types.externalPath.check cfg.oidcAllowedSubjectsFile;
+        assertion =
+          cfg.oidcAllowedSubjectsFile != null && lib.types.externalPath.check cfg.oidcAllowedSubjectsFile;
         message = "Bazarr OIDC requires an allowed-subjects file outside the Nix store.";
       }
       {
-        assertion = builtins.match "[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+" cfg.url != null
+        assertion =
+          builtins.match "[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+" cfg.url != null
           && (baseUrl == "/" || builtins.match "/[a-zA-Z0-9/_-]*[a-zA-Z0-9_-]" baseUrl != null);
         message = "Bazarr OIDC requires a hostname and a valid base URL for its HTTPS callback.";
       }
@@ -153,7 +170,8 @@ in
       serviceConfig.LoadCredential =
         lib.optionals (cfg.oidcClientSecretFile != null) [
           "oidc-client-secret:${toString cfg.oidcClientSecretFile}"
-        ] ++ lib.optionals (cfg.oidcAllowedSubjectsFile != null) [
+        ]
+        ++ lib.optionals (cfg.oidcAllowedSubjectsFile != null) [
           "oidc-allowed-subjects:${toString cfg.oidcAllowedSubjectsFile}"
         ];
     };
@@ -175,7 +193,9 @@ in
             proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.general.port}";
             extraConfig = ''
               auth_request off;
-              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
+              ${lib.optionalString (
+                homelab.monitoring.healthCheckAllowFile != null
+              ) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_set_header X-User "";
               proxy_set_header X-Email "";

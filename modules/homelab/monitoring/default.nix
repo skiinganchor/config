@@ -13,7 +13,8 @@
     };
   };
 
-  config.networking.hosts."127.0.0.1" = lib.optionals config.homelab.monitoring.resolveReverseProxyLocally (
-    builtins.attrNames config.services.nginx.virtualHosts
-  );
+  config.networking.hosts."127.0.0.1" =
+    lib.optionals config.homelab.monitoring.resolveReverseProxyLocally (
+      builtins.attrNames config.services.nginx.virtualHosts
+    );
 }

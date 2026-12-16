@@ -7,7 +7,10 @@ in
 {
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption service;
-    healthCheck = import ../../../monitoring/health-check-option.nix { inherit lib; path = "/ping"; };
+    healthCheck = import ../../../monitoring/health-check-option.nix {
+      inherit lib;
+      path = "/ping";
+    };
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "/var/lib/${service}";
@@ -24,7 +27,10 @@ in
       type = lib.types.path;
       description = "Environment file containing the OIDC client secret and authorized user identifier.";
     };
-    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Sonarr";
@@ -110,7 +116,9 @@ in
             proxyPass = config.services.nginx.virtualHosts."${cfg.url}".locations."/".proxyPass;
             extraConfig = ''
               auth_request off;
-              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
+              ${lib.optionalString (
+                homelab.monitoring.healthCheckAllowFile != null
+              ) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_set_header X-User "";
               proxy_set_header X-Email "";

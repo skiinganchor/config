@@ -4,7 +4,11 @@ let
   # reproducible; any upstream change surfaces as a build error instead
   # of silent drift.
   mkDashboard =
-    { id, rev, sha256 }:
+    {
+      id,
+      rev,
+      sha256,
+    }:
     pkgs.fetchurl {
       url = "https://grafana.com/api/dashboards/${toString id}/revisions/${toString rev}/download";
       inherit sha256;
@@ -49,11 +53,11 @@ let
   '';
 in
 # $out is consumed by Grafana's declarative file provider in this directory;
-  # every JSON file written below becomes a provisioned dashboard.
+# every JSON file written below becomes a provisioned dashboard.
 pkgs.runCommand "grafana-dashboards"
-{
-  nativeBuildInputs = [ pkgs.jq ];
-}
+  {
+    nativeBuildInputs = [ pkgs.jq ];
+  }
   ''
     mkdir -p $out
     cp "${machinesOverview}" "$out/machines-overview.json"

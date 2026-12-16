@@ -1,27 +1,26 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   enabledNixosServices = lib.attrsets.mapAttrsToList (name: _value: name) (
-    lib.attrsets.filterAttrs
-      (
-        name: value: value != "enable" && name != "backup" && value ? enable && value.enable
-      )
-      config.homelab.services
+    lib.attrsets.filterAttrs (
+      name: value: value != "enable" && name != "backup" && value ? enable && value.enable
+    ) config.homelab.services
   );
   monitoredServices = lib.lists.sort lib.lessThan (
-    lib.lists.flatten
-      (
-        lib.lists.forEach enabledNixosServices (
-          x:
-          let
-            svc = config.homelab.services.${x};
-          in
-          if (svc ? monitoredServices) then svc.monitoredServices else [ x ]
-        )
-      ) ++ config.homelab.motd.monitoredServices
+    lib.lists.flatten (
+      lib.lists.forEach enabledNixosServices (
+        x:
+        let
+          svc = config.homelab.services.${x};
+        in
+        if (svc ? monitoredServices) then svc.monitoredServices else [ x ]
+      )
+    )
+    ++ config.homelab.motd.monitoredServices
   );
 
   motd = pkgs.writeShellScriptBin "motd" ''

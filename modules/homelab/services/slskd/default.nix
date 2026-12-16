@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   service = "slskd";
@@ -28,7 +29,10 @@ in
       type = lib.types.str;
       default = "slskd.${homelab.baseDomain}";
     };
-    healthCheck = import ../../monitoring/health-check-option.nix { inherit lib; path = "/health"; };
+    healthCheck = import ../../monitoring/health-check-option.nix {
+      inherit lib;
+      path = "/health";
+    };
     environmentFile = lib.mkOption {
       description = ''
         File with slskd credentials. Only Soulseek-network credentials are
@@ -43,7 +47,10 @@ in
         '''
       '';
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "slskd";
@@ -106,10 +113,18 @@ in
     systemd.services = {
       slskd = {
         # Create missing staging directories as slskd after the NFS mount is ready.
-        unitConfig.RequiresMountsFor = [ cfg.downloadDir cfg.incompleteDownloadDir ];
+        unitConfig.RequiresMountsFor = [
+          cfg.downloadDir
+          cfg.incompleteDownloadDir
+        ];
         preStart = ''
           umask 0002
-          ${lib.getExe' pkgs.coreutils "mkdir"} -p -- ${lib.escapeShellArgs [ cfg.downloadDir cfg.incompleteDownloadDir ]}
+          ${lib.getExe' pkgs.coreutils "mkdir"} -p -- ${
+            lib.escapeShellArgs [
+              cfg.downloadDir
+              cfg.incompleteDownloadDir
+            ]
+          }
         '';
 
         # TODO: remove workaround for .NET mutex regression; remove once fixed upstream.
@@ -124,9 +139,11 @@ in
         serviceConfig.ReadWritePaths = lib.mkForce [ ];
 
         serviceConfig.ReadOnlyPaths = lib.mkForce [ ];
-        serviceConfig.NetworkNamespacePath = lib.attrsets.optionalAttrs homelab.services.wireguard-netns.enable [
-          "/var/run/netns/${ns}"
-        ];
+        serviceConfig.NetworkNamespacePath =
+          lib.attrsets.optionalAttrs homelab.services.wireguard-netns.enable
+            [
+              "/var/run/netns/${ns}"
+            ];
       }
       // lib.attrsets.optionalAttrs homelab.services.wireguard-netns.enable {
         after = [ "${ns}.service" ];
@@ -184,7 +201,9 @@ in
             proxyPass = "http://127.0.0.1:${toString config.services.${service}.settings.web.port}";
             extraConfig = ''
               auth_request off;
-              ${lib.optionalString (homelab.monitoring.healthCheckAllowFile != null) "include ${homelab.monitoring.healthCheckAllowFile};"}
+              ${lib.optionalString (
+                homelab.monitoring.healthCheckAllowFile != null
+              ) "include ${homelab.monitoring.healthCheckAllowFile};"}
               deny all;
               proxy_cache off;
               proxy_intercept_errors off;

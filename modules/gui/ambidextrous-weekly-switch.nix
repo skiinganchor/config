@@ -1,4 +1,9 @@
-{ lib, pkgs, homelab, ... }:
+{
+  lib,
+  pkgs,
+  homelab,
+  ...
+}:
 
 let
   script = pkgs.writeShellScriptBin "ambidextrous-weekly-switch" ''
@@ -47,7 +52,7 @@ let
         gsettings set org.gnome.desktop.peripherals.mouse left-handed "$desired"
 
     ${lib.optionalString homelab.ambidextrousWeeklySwitch.notify ''
-        notify-send "Primary mouse button: ''${primaryButton}"
+      notify-send "Primary mouse button: ''${primaryButton}"
     ''}
   '';
 in

@@ -1,7 +1,8 @@
-{ config
-, pkgs
-, lib
-, ...
+{
+  config,
+  pkgs,
+  lib,
+  ...
 }:
 let
   service = "nextcloud";
@@ -55,7 +56,10 @@ in
         "phpfpm-nextcloud"
       ];
     };
-    homepage.siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Nextcloud";
@@ -134,7 +138,8 @@ in
           phonetrack
           tasks
           twofactor_admin
-          twofactor_webauthn;
+          twofactor_webauthn
+          ;
       };
       extraAppsEnable = true;
 

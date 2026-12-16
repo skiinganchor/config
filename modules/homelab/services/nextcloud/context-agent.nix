@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   nextcloud = config.homelab.services.nextcloud;
   cfg = nextcloud.contextAgent;
@@ -6,19 +11,24 @@ let
   port = 9031;
   stateDir = "/var/lib/nextcloud-context-agent";
   environmentFile = "${stateDir}/secret.env";
-  containerService = config.virtualisation.oci-containers.containers.nextcloud-context-agent.serviceName;
-  appInfo = pkgs.writeText "context-agent-info.json" (builtins.toJSON {
-    id = "context_agent";
-    name = "Nextcloud Context Agent";
-    inherit version port;
-    # Match the USER route in the official release's appinfo/info.xml.
-    routes = [{
-      url = "^/mcp";
-      verb = "POST,GET,DELETE";
-      access_level = "USER";
-      headers_to_exclude = [ ];
-    }];
-  });
+  containerService =
+    config.virtualisation.oci-containers.containers.nextcloud-context-agent.serviceName;
+  appInfo = pkgs.writeText "context-agent-info.json" (
+    builtins.toJSON {
+      id = "context_agent";
+      name = "Nextcloud Context Agent";
+      inherit version port;
+      # Match the USER route in the official release's appinfo/info.xml.
+      routes = [
+        {
+          url = "^/mcp";
+          verb = "POST,GET,DELETE";
+          access_level = "USER";
+          headers_to_exclude = [ ];
+        }
+      ];
+    }
+  );
 in
 {
   options.homelab.services.nextcloud.contextAgent = {
@@ -78,9 +88,22 @@ in
       nextcloud-context-agent-register = {
         description = "Register Context Agent with Nextcloud AppAPI";
         wantedBy = [ "multi-user.target" ];
-        requires = [ "nextcloud-setup.service" "${containerService}.service" ];
-        after = [ "nextcloud-setup.service" "${containerService}.service" "nginx.service" "phpfpm-nextcloud.service" ];
-        path = [ config.services.nextcloud.occ pkgs.curl pkgs.jq pkgs.gnugrep ];
+        requires = [
+          "nextcloud-setup.service"
+          "${containerService}.service"
+        ];
+        after = [
+          "nextcloud-setup.service"
+          "${containerService}.service"
+          "nginx.service"
+          "phpfpm-nextcloud.service"
+        ];
+        path = [
+          config.services.nextcloud.occ
+          pkgs.curl
+          pkgs.jq
+          pkgs.gnugrep
+        ];
         restartTriggers = [ appInfo ];
         serviceConfig = {
           Type = "oneshot";

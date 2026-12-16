@@ -1,7 +1,8 @@
-{ config
-, lib
-, pkgs
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  ...
 }:
 let
   service = "grafana";
@@ -43,7 +44,10 @@ in
       type = lib.types.str;
       default = "monitor.${homelab.baseDomain}";
     };
-    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+    homepage.siteMonitor = import ../../homepage/site-monitor-option.nix {
+      inherit lib;
+      inherit (cfg) url;
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Grafana";
@@ -116,7 +120,8 @@ in
             domain = cfg.url;
             root_url = "https://${cfg.url}/";
           };
-        } // lib.optionalAttrs (cfg.oidcClientSecretFile != null) {
+        }
+        // lib.optionalAttrs (cfg.oidcClientSecretFile != null) {
           "auth.generic_oauth" = {
             enabled = true;
             name = "Keycloak";

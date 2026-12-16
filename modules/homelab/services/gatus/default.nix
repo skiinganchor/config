@@ -1,8 +1,9 @@
-{ config
-, lib
-, pkgs
-, self
-, ...
+{
+  config,
+  lib,
+  pkgs,
+  self,
+  ...
 }:
 let
   service = "gatus";
@@ -32,17 +33,15 @@ let
         }
       )
       (
-        lib.filterAttrs
-          (
-            name: svc:
-            name != service
-            && lib.isAttrs svc
-            && (svc.enable or false)
-            && (svc ? url)
-            && svc.url != null
-            && (!(svc ? healthCheck) || svc.healthCheck.enable)
-          )
-          svcs
+        lib.filterAttrs (
+          name: svc:
+          name != service
+          && lib.isAttrs svc
+          && (svc.enable or false)
+          && (svc ? url)
+          && svc.url != null
+          && (!(svc ? healthCheck) || svc.healthCheck.enable)
+        ) svcs
       );
   # The own host is read from the local config, going through `self` would recurse
   # back here. It comes first, so a service enabled on two hosts yields one check.
@@ -73,7 +72,10 @@ in
       default = "uptime.${homelab.baseDomain}";
     };
     homepage = {
-      siteMonitor = import ../homepage/site-monitor-option.nix { inherit lib; inherit (cfg) url; };
+      siteMonitor = import ../homepage/site-monitor-option.nix {
+        inherit lib;
+        inherit (cfg) url;
+      };
       name = lib.mkOption {
         type = lib.types.str;
         default = "Gatus";

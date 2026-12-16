@@ -5,14 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```zsh
-# Enter dev shell (provides nixpkgs-fmt, nil, statix, nix-tree)
+# Enter dev shell (provides nixfmt, nil, statix, nix-tree)
 devenv shell
 
 # Validate flake structure
 nix flake check
 
 # Format all Nix files (auto-fix)
-nixpkgs-fmt .
+nixfmt .
 
 # Lint Nix files (reports errors, does not auto-fix)
 statix check
@@ -28,7 +28,7 @@ just update
 
 ## Code Style
 
-- **Indentation**: 2 spaces (enforced by `nixpkgs-fmt`)
+- **Indentation**: 2 spaces (enforced by `nixfmt`)
 - **Variables**: `camelCase` | **Attributes**: `kebab-case` | **Files**: `kebab-case.nix`
 - **Module header pattern**:
   ```nix
@@ -37,7 +37,7 @@ just update
   { options.foo = {...}; config = {...}; imports = [...]; }
   ```
 - Use `lib.optionals` for conditional lists, not `if`
-- Pre-commit rejects unformatted code — always run `nixpkgs-fmt .` before committing
+- Pre-commit rejects unformatted code — always run `nixfmt .` before committing
 
 ## Architecture
 

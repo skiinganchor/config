@@ -57,8 +57,9 @@ in
       };
     };
 
-    systemd.services.ntfy-sh.serviceConfig.EnvironmentFile =
-      lib.mkIf (cfg.environmentFile != null) [ cfg.environmentFile ];
+    systemd.services.ntfy-sh.serviceConfig.EnvironmentFile = lib.mkIf (cfg.environmentFile != null) [
+      cfg.environmentFile
+    ];
 
     services.nginx.virtualHosts."${cfg.url}" = {
       forceSSL = true;

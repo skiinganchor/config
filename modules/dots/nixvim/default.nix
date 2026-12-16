@@ -49,25 +49,41 @@
         action = "<nop>";
       }
       {
-        mode = [ "n" "i" "v" ];
+        mode = [
+          "n"
+          "i"
+          "v"
+        ];
         key = "<Up>";
         action = "<nop>";
         options.desc = "Disable arrow key";
       }
       {
-        mode = [ "n" "i" "v" ];
+        mode = [
+          "n"
+          "i"
+          "v"
+        ];
         key = "<Down>";
         action = "<nop>";
         options.desc = "Disable arrow key";
       }
       {
-        mode = [ "n" "i" "v" ];
+        mode = [
+          "n"
+          "i"
+          "v"
+        ];
         key = "<Left>";
         action = "<nop>";
         options.desc = "Disable arrow key";
       }
       {
-        mode = [ "n" "i" "v" ];
+        mode = [
+          "n"
+          "i"
+          "v"
+        ];
         key = "<Right>";
         action = "<nop>";
         options.desc = "Disable arrow key";

@@ -8,14 +8,14 @@
 
 ```zsh
 nix flake check          # validate flake structure
-nixpkgs-fmt .          # format code (auto-fix)
+nixfmt .          # format code (auto-fix)
 statix check           # lint (reports errors)
 prek run --all-files   # run hooks manually
 ```
 
 ## Code Style
 
-- **2 spaces** (enforced by `nixpkgs-fmt`)
+- **2 spaces** (enforced by `nixfmt`)
 - Variables: `camelCase` | Attributes: `kebab-case` | Files: `kebab-case.nix`
 - Module header:
   ```nix
@@ -88,7 +88,7 @@ If upgrading that dashboard, verify its UID and `ds_prometheus`, `job`,
 ## Gotchas
 
 - **Uses `my-secrets`**: private repo via SSH - need ssh-agent for `nix flake update`
-- Pre-commit runs `nixpkgs-fmt --check` - will reject unformatted code
+- Pre-commit runs `nixfmt --check` - will reject unformatted code
 - No unit tests - validation is declarative via `nix flake check`
 
 ## Migration instructions

@@ -1,4 +1,9 @@
-{ config, lib, my-secrets, ... }:
+{
+  config,
+  lib,
+  my-secrets,
+  ...
+}:
 let
   secretsPath = builtins.toString my-secrets;
 in
