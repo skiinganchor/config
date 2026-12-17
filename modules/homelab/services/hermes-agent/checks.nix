@@ -12,6 +12,14 @@
         let
           package = inputs.hermes-agent.packages.${system}.default;
           shortRev = builtins.substring 0 8 inputs.hermes-agent.rev;
+          testSource = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.unions [
+              ./test-profiles.py
+              ./prepare-profile.py
+              ./reconcile-cron-jobs.py
+            ];
+          };
         in
         pkgs.runCommand "hermes-agent-smoke-test" { } ''
           export HOME="$TMPDIR/home"
@@ -27,7 +35,7 @@
           cat update.log
           grep -Fi 'managed by nixos' update.log
 
-          ${package.hermesVenv}/bin/python3 -B ${./test-profiles.py}
+          ${package.hermesVenv}/bin/python3 -B ${testSource}/test-profiles.py
 
           touch "$out"
         '';
