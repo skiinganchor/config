@@ -320,7 +320,7 @@ in
         enable = true;
         oauth2ProxyEnvFile = config.sops.secrets."keycloak/oauth2-proxy-env-file".path;
       };
-      kvm.enable = false;
+      kvm.enable = true;
       lidarr.enable = true;
       mariadb.enable = true;
       matrix = {
