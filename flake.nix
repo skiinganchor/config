@@ -35,6 +35,7 @@
 
       imports = [
         ./modules/devshell.nix
+        ./pkgs
         ./modules/homelab/services/hermes-agent/checks.nix
         ./modules/machines/nixos
       ];

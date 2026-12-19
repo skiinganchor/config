@@ -1,0 +1,20 @@
+--- a/build.rs
++++ b/build.rs
+@@ -65,7 +65,7 @@
+         _ => build_encoder(build, target_os),
+     };
+     for library in ffmpeg {
+-        println!("cargo:rustc-link-lib=static={library}");
++        println!("cargo:rustc-link-lib={library}");
+         // Cargo does not track the libraries it links: a new build of the
+         // vcpkg tree must run this script again, so the sender links it.
+         for file in [format!("lib{library}.a"), format!("{library}.lib")] {
+@@ -102,7 +102,7 @@
+     build
+         .cpp(true)
+         // drm_fourcc.h for the scanout formats the PRIME frames carry.
+-        .include("/usr/include/libdrm")
++        .include(env::var("LIBDRM_INCLUDE_DIR").expect("LIBDRM_INCLUDE_DIR"))
+         .files(
+             ["kms_capture.cpp", "kms_vaapi.cpp", "kms_nvenc.cpp"]
+                 .map(|file| format!("{native}/{file}")),
