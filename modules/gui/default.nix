@@ -2,9 +2,10 @@
 
 {
   imports = [
-    ./gnome.nix
+    # ./gnome.nix
     ./localsend.nix
-    ./noctalia-greeter.nix
+    ./noctalia
+    ./umbriel
     ./steam.nix
     ./vscode.nix
     ./xdg.nix
