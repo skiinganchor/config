@@ -1,0 +1,51 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -53,6 +53,10 @@
+             std::process::exit(1);
+         }
+     };
++    if matches!(action, Action::Open | Action::InstallService | Action::UninstallService | Action::InstallUsbAccess | Action::InstallCaptureAccess | Action::InstallAccess) {
++        eprintln!("ipkvm-os-services: installation is managed by NixOS");
++        std::process::exit(1);
++    }
+     if action != Action::Run {
+         std::process::exit(action.perform());
+     }
+@@ -90,8 +94,6 @@
+         .expect("install the shutdown handler");
+     #[cfg(windows)]
+     supervisor::windows::watch_stop_requests(&shutdown);
+-    #[cfg(target_os = "linux")]
+-    usb_access::offer_helper_update(shutdown.clone());
+     #[cfg(target_os = "macos")]
+     macos::run_with_event_loop(supervisor::reopened, move || serve(&shutdown));
+     #[cfg(not(target_os = "macos"))]
+@@ -106,12 +108,10 @@
+     // compiler writes those few bytes with immediate stores, and the e2e
+     // suite finds the running build by the version in its executable.
+     eprintln!("ipkvm-os-services {} running", protocol::SENDER_VERSION);
+-    let installation = Installation::current();
++    let installation: Option<Installation> = None;
+     if installation.is_none() {
+         eprintln!("ipkvm-os-services: this installation cannot update itself from the KVM");
+     }
+-    #[cfg(target_os = "linux")]
+-    let mut usb_access = usb_access::UsbAccess::default();
+     let mut log = ErrorLog::default();
+     while !shutdown.load(Ordering::Relaxed) {
+         let mut error = match session::run(shutdown, installation.as_ref()) {
+@@ -125,14 +125,6 @@
+             },
+             Err(error) => error,
+         };
+-        #[cfg(target_os = "linux")]
+-        if error.is::<protocol::UsbAccessDenied>() {
+-            log.write(&error.to_string(), Instant::now());
+-            if !usb_access.offer(shutdown) {
+-                sleep_unless_stopped(shutdown, RECONNECT_DELAY);
+-            }
+-            continue;
+-        }
+         if let Some(protocol::NotApproved(kvm)) = error.downcast_ref() {
+             match approval::wait_for_approval(kvm, shutdown) {
+                 Ok(()) => continue,

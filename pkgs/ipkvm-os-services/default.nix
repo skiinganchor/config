@@ -66,9 +66,14 @@ rustPlatform.buildRustPackage rec {
   };
   cargoHash = "sha256-rwJJFlhVX9cyGIWZpBsmSluIGZNyz1UBtDjcMYpWTiE=";
   passthru = { inherit libdrmtap; };
-  patches = [ ./nix-libraries.patch ];
+  patches = [
+    ./nix-libraries.patch
+    ./nixos-managed.patch
+  ];
   postPatch = ''
     substituteInPlace Cargo.toml --replace-fail 'openssl-sys = { version = "0.9", features = ["vendored"] }' 'openssl-sys = "0.9"'
+    substituteInPlace src/video/kms/native/kms_capture.cpp \
+      --replace-fail 'config.helper_path = helper;' 'config.helper_path = helper; else config.helper_path = "/run/wrappers/bin/drmtap-helper";'
     cmp src/video/kms/native/drmtap.h ${libdrmtap.src}/include/drmtap.h
   '';
   nativeBuildInputs = [

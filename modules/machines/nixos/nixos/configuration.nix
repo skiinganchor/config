@@ -4,6 +4,7 @@
   my-secrets,
   nixpkgsUpdate,
   pkgs,
+  self,
   sops-nix,
   ...
 }:
@@ -17,7 +18,14 @@ in
     ./homelab
     ./storage.nix
     ./users.nix
+    ../../../ipkvm-os-services.nix
   ];
+
+  services.ipkvm-os-services = {
+    enable = true;
+    user = config.homelab.mainUser.name;
+    package = self.packages.${pkgs.stdenv.hostPlatform.system}.ipkvm-os-services;
+  };
 
   nix.settings = {
     extra-substituters = [ "https://nix-community.cachix.org" ];
