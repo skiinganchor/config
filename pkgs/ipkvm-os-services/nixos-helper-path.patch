@@ -1,0 +1,41 @@
+--- a/src/supervisor/linux.rs
++++ b/src/supervisor/linux.rs
+@@ -262,7 +262,7 @@
+         // The installed helper holds the capability; the bundled copy does
+         // not.
+         // SAFETY: as above.
+-        unsafe { std::env::set_var("OS_SERVICES_DRMTAP_HELPER", INSTALLED_HELPER) };
++        unsafe { std::env::set_var("OS_SERVICES_DRMTAP_HELPER", "/run/wrappers/bin/drmtap-helper") };
+     }
+ }
+
+@@ -294,6 +294,30 @@
+
+ #[cfg(test)]
+ mod tests {
++    // Isolate environment mutations from the other tests and verify both paths
++    // used by the real startup function.
++    #[test]
++    fn nixos_helper_path() {
++        const CHILD: &str = "IPKVM_HELPER_PATH_TEST_CHILD";
++        const HELPER: &str = "OS_SERVICES_DRMTAP_HELPER";
++        if let Ok(expected) = std::env::var(CHILD) {
++            super::announce_bundled_paths();
++            assert_eq!(std::env::var(HELPER).unwrap(), expected);
++            return;
++        }
++        for (configured, expected) in [
++            (None, "/run/wrappers/bin/drmtap-helper"),
++            (Some("/tmp/custom-helper"), "/tmp/custom-helper"),
++        ] {
++            let mut child = std::process::Command::new(std::env::current_exe().unwrap());
++            child.args(["--exact", "supervisor::linux::tests::nixos_helper_path"]);
++            child.env(CHILD, expected).env_remove(HELPER);
++            if let Some(path) = configured {
++                child.env(HELPER, path);
++            }
++            assert!(child.status().unwrap().success());
++        }
++    }
+     use super::*;
+     use std::{fs, os::unix::fs::symlink};
