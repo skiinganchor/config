@@ -8,13 +8,6 @@
       gnome-keyring.enable = true;
     };
     desktopManager.gnome.enable = true;
-    displayManager.gdm = {
-      enable = true;
-      autoSuspend = false;
-    };
-    displayManager = {
-      defaultSession = "gnome";
-    };
   };
 
   networking.networkmanager.enable = true;
