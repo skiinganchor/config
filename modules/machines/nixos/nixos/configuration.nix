@@ -59,6 +59,7 @@ in
 
   networking = {
     hostName = "nixos";
+    networkmanager.enable = true;
     # Open ports in the firewall.
     firewall = {
       enable = true;

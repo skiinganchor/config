@@ -134,9 +134,13 @@ in
     (import "${self}/src/home.nix")
     (import "${self}/modules/dots/ghostty/default.nix")
     (import "${self}/modules/dots/vscodium/default.nix")
-    (import "${self}/modules/gui/ambidextrous-weekly-switch.nix")
-    (import "${self}/modules/gui/dconf.nix")
-    (import "${self}/modules/gui/gnome-terminal.nix")
+    {
+      imports = [ "${self}/modules/gui/features/ambidextrous-weekly-switch.nix" ];
+      _module.args.umbrielPackage =
+        if config.programs.umbriel.enable or false then config.programs.umbriel.package else null;
+    }
+    (import "${self}/modules/gui/gnome/dconf.nix")
+    (import "${self}/modules/gui/gnome/gnome-terminal.nix")
     (import "${self}/modules/gui/goa-nextcloud")
     (import "${self}/modules/opencode")
     (import "${self}/modules/dots/zsh/default.nix")

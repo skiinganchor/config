@@ -11,6 +11,6 @@
       device = "nodev"; # or "nodev" for efi only
       memtest86.enable = true;
     };
-    kernelPackages = pkgs.pkgs-master.linuxPackages_latest;
+    kernelPackages = pkgs.linuxPackages_latest;
   };
 }

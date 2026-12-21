@@ -73,6 +73,7 @@ in
         gtk = {
           enable = true;
           colorScheme = theme.palette.mode;
+          gtk4.theme = null;
           theme = {
             name = if theme.palette.mode == "light" then "adw-gtk3" else "adw-gtk3-dark";
             package = pkgs.adw-gtk3;

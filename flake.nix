@@ -47,6 +47,7 @@
 
       imports = [
         ./modules/devshell.nix
+        ./modules/gui/features/ambidextrous-weekly-switch-check.nix
         ./pkgs
         ./modules/homelab/services/hermes-agent/checks.nix
         ./modules/machines/nixos

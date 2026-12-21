@@ -99,8 +99,8 @@ in
               default = false;
               description = ''
                 Whether to enable weekly primary mouse button switching. Disabling
-                stops future switches but leaves the current primary-button setting
-                untouched; reset it manually with `gsettings set org.gnome.desktop.peripherals.mouse left-handed false`.
+                stops future switches and leaves the current setting untouched. Umbriel
+                runtime overrides last until the compositor exits.
               '';
             };
 
@@ -117,7 +117,7 @@ in
         notify = true;
       };
       description = ''
-        Opt-in weekly GNOME primary mouse button switching on a deterministic
+        Opt-in weekly primary mouse button switching on a deterministic
         Monday boundary.
       '';
     };
