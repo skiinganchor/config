@@ -1,4 +1,13 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  mainUser = config.homelab.mainUser;
+in
 
 {
   imports = [
@@ -32,6 +41,28 @@
     oo7.enable = true;
   };
   security.pam.services.login.enableGnomeKeyring = false;
+
+  assertions = [
+    {
+      assertion = mainUser.uid != null;
+      message = "Set homelab.mainUser.uid to the desktop user's stable UID for the oo7 memory-lock limit.";
+    }
+  ];
+
+  # The user manager needs a higher hard limit before its oo7 service can raise
+  # its own soft limit. Other user services retain the 8 MiB soft limit.
+  systemd.services = lib.optionalAttrs (mainUser.uid != null) {
+    "user@${toString mainUser.uid}" = {
+      overrideStrategy = "asDropin";
+      serviceConfig.LimitMEMLOCK = "8M:1G";
+    };
+  };
+
+  home-manager.users.${mainUser.name}.xdg.configFile."systemd/user/oo7-daemon.service.d/zz-memlock.conf".text =
+    ''
+      [Service]
+      LimitMEMLOCK=1G
+    '';
 
   services = {
     dbus.packages = [ pkgs.gcr_3 ];
