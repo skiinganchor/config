@@ -9,14 +9,36 @@
     ./xdg.nix
   ];
 
+  # Temporary override until stable nixpkgs catches up
+  nixpkgs.overlays = [
+    (final: prev: {
+      inherit (final.pkgs-unstable)
+        oo7
+        oo7-server
+        oo7-pam
+        oo7-portal
+        ;
+    })
+  ];
+
   environment.systemPackages = with pkgs; [
-    qtpass
+    libsecret
+    seahorse
   ];
 
   security.rtkit.enable = lib.mkDefault true;
+  security.pam.services.greetd = {
+    enableGnomeKeyring = false;
+    oo7.enable = true;
+  };
+  security.pam.services.login.enableGnomeKeyring = false;
 
   services = {
-    passSecretService.enable = lib.mkDefault true;
+    dbus.packages = [ pkgs.gcr_3 ];
+    gnome.gnome-keyring.enable = false;
+    passSecretService.enable = false;
+    oo7.enable = true;
+
     pipewire = {
       enable = true;
       audio.enable = true;
