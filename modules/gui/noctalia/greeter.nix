@@ -30,10 +30,6 @@ in
 
   # greetd's PAM service is a substack of login, so greeter auth is tuned there.
   security.pam.services.login = {
-    # A supplied password should not wait for hardware authentication.
-    rules.auth.unix.order = lib.mkIf (login.u2f.control == "sufficient") (
-      login.rules.auth.u2f.order - 10
-    );
     rules.auth.fprintd.settings = {
       timeout = 10;
       "max-tries" = 3;
