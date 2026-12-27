@@ -102,6 +102,11 @@ in
       "matrix/registration-secret" = {
         owner = "matrix-synapse";
       };
+      "lidarr/env-file" = {
+        owner = "root";
+        mode = "0400";
+        restartUnits = [ "lidarr.service" ];
+      };
       "navidrome/env-file" = { };
       "nextcloud/admin-password" = { };
       "nextcloud/db-password" = {
@@ -321,7 +326,11 @@ in
         oauth2ProxyEnvFile = config.sops.secrets."keycloak/oauth2-proxy-env-file".path;
       };
       kvm.enable = true;
-      lidarr.enable = true;
+      lidarr = {
+        enable = true;
+        oidcAuthority = "https://${config.homelab.services.keycloak.url}/realms/sacred";
+        environmentFile = config.sops.secrets."lidarr/env-file".path;
+      };
       mariadb.enable = true;
       matrix = {
         enable = true;
