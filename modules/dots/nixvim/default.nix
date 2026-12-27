@@ -1,5 +1,9 @@
-{ ... }:
+{ pkgs, ... }:
 {
+  environment.systemPackages = [
+    pkgs.ripgrep
+  ];
+
   programs.nixvim = {
     enable = true;
     defaultEditor = true;

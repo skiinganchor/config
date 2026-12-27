@@ -119,7 +119,7 @@ in
   };
 
   environment.systemPackages = with pkgs; [
-    pkgs-unstable.devenv
+    devenv
     nixpkgsUpdate.packages.${pkgs.stdenv.hostPlatform.system}.nixpkgs-update
     pkgs-unstable.feishin # music player working well with lyrics
   ];
