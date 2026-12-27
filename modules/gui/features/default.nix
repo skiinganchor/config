@@ -58,14 +58,21 @@ in
     };
   };
 
-  home-manager.users.${mainUser.name}.xdg.configFile."systemd/user/oo7-daemon.service.d/zz-memlock.conf".text =
-    ''
+  home-manager.users.${mainUser.name} = {
+    programs.zsh.envExtra = ''
+      if [ -z "$SSH_AUTH_SOCK" ] && [ -n "$XDG_RUNTIME_DIR" ]; then
+        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gcr/ssh"
+      fi
+    '';
+    xdg.configFile."systemd/user/oo7-daemon.service.d/zz-memlock.conf".text = ''
       [Service]
       LimitMEMLOCK=1G
     '';
+  };
 
   services = {
     dbus.packages = [ pkgs.gcr_3 ];
+    gnome.gcr-ssh-agent.enable = true; # SSH key discovery and passphrase retrieval
     gnome.gnome-keyring.enable = false;
     passSecretService.enable = false;
     oo7.enable = true;
