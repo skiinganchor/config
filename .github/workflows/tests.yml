@@ -19,7 +19,9 @@ jobs:
 
       - uses: cachix/install-nix-action@v32
       - name: Install devenv.sh
-        run: nix profile add nixpkgs#devenv
+        # TODO: restore nixpkgs#devenv when 2.4.1 is released with a fix
+        run: nix profile add github:NixOS/nixpkgs/1e69be93f90631933f1b6cb823bc985c152d2575#devenv
+        # run: nix profile add nixpkgs#devenv
       - name: Output devenv version
         run: devenv version
       - name: Build the devenv shell and run any git hooks
