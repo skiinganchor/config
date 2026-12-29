@@ -30,7 +30,8 @@ _: {
     {
       checks.ambidextrous-weekly-switch = pkgs.runCommand "ambidextrous-weekly-switch-test" { } ''
         ${pkgs.python3}/bin/python3 ${./test-ambidextrous-weekly-switch.py} \
-          ${script} ${pkgs.bash}/bin/bash ${pkgs.jq}/bin/jq ${pkgs.gnused}/bin/sed
+          ${script} ${pkgs.bash}/bin/bash ${pkgs.jq}/bin/jq ${pkgs.gnused}/bin/sed \
+          ${pkgs.coreutils}/bin/mkdir
         touch "$out"
       '';
     };
