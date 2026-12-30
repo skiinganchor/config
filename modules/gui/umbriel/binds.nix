@@ -93,6 +93,9 @@ workspaceBinds
   "Mod+Shift+C" = msg [ "caffeine-toggle" ];
   "Mod+R" = "window-cycle-primary-extent";
   "Mod+W" = "column-toggle-tabbed";
+  "Mod+Shift+Space" = "workspace-set-layout toggle scrolling dwindle master";
+  "Mod+Ctrl+BracketLeft" = "column-focus-tab-previous";
+  "Mod+Ctrl+BracketRight" = "column-focus-tab-next";
   "Mod+BracketLeft" = "window-consume-or-expel-left";
   "Mod+BracketRight" = "window-consume-or-expel-right";
 
