@@ -148,6 +148,11 @@ in
       group = homelab.mainUser.group;
       openFirewall = false;
       settings = {
+        general.allowed_hosts = [
+          cfg.url
+          "localhost"
+          "127.0.0.1"
+        ];
         general.ip = "127.0.0.1";
         general.base_url = lib.mkDefault "/";
         auth = {
