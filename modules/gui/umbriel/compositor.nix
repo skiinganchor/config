@@ -27,7 +27,7 @@ in
             inherit (theme.cursor) theme size;
           };
           keyboard = {
-            inherit (theme.xkb) layout options;
+            inherit (theme.xkb) layout variant options;
             track_layout = "window";
             repeat_rate = 40;
             repeat_delay = 600;

@@ -15,9 +15,9 @@
     package = pkgs.adwaita-icon-theme;
   };
   xkb = {
-    layout = "us,br,es,jp,ua,ru,nl,ir";
-    variant = "intl,,";
-    options = "grp:alt_shift_toggle"; # Switch keyboard layouts with Alt + Shift
+    layout = "us";
+    variant = "intl";
+    options = "";
   };
   # Ayu dark surface, so the backdrop matches app and shell backgrounds.
   background = "#0B0E14";
