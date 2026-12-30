@@ -28,6 +28,7 @@ in
           };
           keyboard = {
             inherit (theme.xkb) layout variant options;
+            numlock_toggle = true;
             track_layout = "window";
             repeat_rate = 40;
             repeat_delay = 600;
