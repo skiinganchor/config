@@ -26,6 +26,18 @@ in
           cursor = {
             inherit (theme.cursor) theme size;
           };
+          # Add JetKVM with right Alt Mod remapping
+          device = [
+            {
+              name = "JetKVM USB Emulation Device";
+              options = lib.concatStringsSep "," (
+                lib.filter (option: option != "") [
+                  theme.xkb.options
+                  "altwin:swap_ralt_rwin"
+                ]
+              );
+            }
+          ];
           keyboard = {
             inherit (theme.xkb) layout variant options;
             numlock_toggle = true;
