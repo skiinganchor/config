@@ -36,7 +36,7 @@ let
           src = pkgs.fetchFromGitHub {
             owner = "Lidarr";
             repo = "Lidarr";
-            rev = "fbab649b7368a8235825ca64b5ee4d82c39c3882";
+            rev = "0ca6cb87b318afd319687ab8b75d01303ead8a78";
             hash = "sha256-V+/0laiT2DDFKuq+iHsUW+rhwnd0oIynb6epzZb9FNI=";
           };
           # The custom Lidarr source already includes the Jellyfin fixes broken on 30 Dec 2026
