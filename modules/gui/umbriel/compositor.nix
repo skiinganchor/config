@@ -41,10 +41,17 @@ in
           mouse.accel_profile = "flat";
         };
 
-        keybinds = import ./binds.nix {
-          inherit lib pkgs;
-          noctalia = lib.getExe config.programs.noctalia.package;
-        };
+        keybinds =
+          (import ./binds.nix {
+            inherit lib pkgs;
+            noctalia = lib.getExe config.programs.noctalia.package;
+          })
+          // {
+            "Print" = {
+              action = "spawn ${lib.getExe config.programs.noctalia.package} msg screenshot-region --annotate";
+              repeat = false;
+            };
+          };
 
         layout = {
           gap = 10;
@@ -104,14 +111,6 @@ in
               width = 1080;
               height = 920;
             };
-          }
-          {
-            # Flameshot's capture overlay is an ordinary window titled "flameshot".
-            match.title = "^flameshot$";
-            default_fullscreen = true;
-            default_floating = true;
-            corner_radius = 0;
-            shadow = false;
           }
           {
             match.app_id = [

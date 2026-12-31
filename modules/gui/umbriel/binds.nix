@@ -129,8 +129,6 @@ workspaceBinds
   "Mod+Ctrl+Shift+P" = "window-move-to-output-previous";
   "Mod+Ctrl+Shift+N" = "window-move-to-output-next";
 
-  "Print" = spawn pkgs.flameshot [ "gui" ];
-
   "Mod+F12" = volumeUp;
   "Mod+F11" = volumeDown;
   "Mod+F10" = mute;

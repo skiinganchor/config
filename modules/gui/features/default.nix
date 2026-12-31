@@ -11,7 +11,6 @@ in
 
 {
   imports = [
-    ./flameshot.nix
     ./localsend.nix
     ./steam.nix
     ./vscode.nix
