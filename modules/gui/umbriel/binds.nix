@@ -82,6 +82,16 @@ workspaceBinds
     "workspace"
     "reverse"
   ];
+  # Extra KVM-friendly window switching
+  "Alt+J" = msg [
+    "window-switcher"
+    "workspace"
+  ];
+  "Alt+Shift+J" = msg [
+    "window-switcher"
+    "workspace"
+    "reverse"
+  ];
   "Mod+Shift+Tab" = "window-focus-switch-floating";
   "Mod+Shift+Slash" = "cheatsheet-toggle";
   "Mod+P" = spawn pkgs.wdisplays [ ];
