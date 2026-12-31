@@ -39,6 +39,8 @@ let
             rev = "fbab649b7368a8235825ca64b5ee4d82c39c3882";
             hash = "sha256-V+/0laiT2DDFKuq+iHsUW+rhwnd0oIynb6epzZb9FNI=";
           };
+          # The custom Lidarr source already includes the Jellyfin fixes broken on 30 Dec 2026
+          patches = [ ];
           postPatch = "mv src/NuGet.config NuGet.Config; rm global.json";
           passthru = old.passthru // {
             frontend = old.passthru.frontend.overrideAttrs {
