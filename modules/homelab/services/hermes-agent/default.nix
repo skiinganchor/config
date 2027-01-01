@@ -254,8 +254,16 @@ let
         NoNewPrivileges = true;
         LimitCORE = 0;
         ProtectSystem = "strict";
-        ProtectHome = true;
+        ProtectHome = if isGateway then "read-only" else true;
         PrivateTmp = true;
+      }
+      // lib.optionalAttrs isGateway {
+        TimeoutStartSec = "5min";
+        # Keep /run/user visible for the bus when the Hermes UID is allocated at activation.
+        InaccessiblePaths = [
+          "-/home"
+          "-/root"
+        ];
       };
     };
   profileUser = {
