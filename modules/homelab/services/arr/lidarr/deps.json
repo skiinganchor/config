@@ -5,11 +5,6 @@
     "hash": "sha256-reP+aoYiPcIj4GbCIhjd5/OhuWVLCtD4hKuLPHe2EXI="
   },
   {
-    "pname": "BouncyCastle.Cryptography",
-    "version": "2.7.0",
-    "hash": "sha256-8JH/zKtNA5k+Zgus4ndlmnne4JcvVNfx9L1G1oCWYkE="
-  },
-  {
     "pname": "Castle.Core",
     "version": "5.1.1",
     "hash": "sha256-oVkQB+ON7S6Q27OhXrTLaxTL0kWB58HZaFFuiw4iTrE="
@@ -116,8 +111,8 @@
   },
   {
     "pname": "MailKit",
-    "version": "4.18.2",
-    "hash": "sha256-y/cZhRYPJK6AorAgqWhweCoWBr2mzxEw/lXXNbKdI1U="
+    "version": "5.2.1",
+    "hash": "sha256-WumW6jgS7zAuEaNkTJ1mYiqWB694JEhalfe9HwKoLIc="
   },
   {
     "pname": "Microsoft.ApplicationInsights",
@@ -143,11 +138,6 @@
     "pname": "Microsoft.Bcl.Cryptography",
     "version": "10.0.16",
     "hash": "sha256-lAKHXw65+4xKMUsz9p5ARt1HH7FjpoaaWUjl+awR2Xs="
-  },
-  {
-    "pname": "Microsoft.Bcl.Cryptography",
-    "version": "10.0.2",
-    "hash": "sha256-+OYtcWsd1qZcEXadYeA4t6+pyADg1APQCxpKUtP002M="
   },
   {
     "pname": "Microsoft.CodeCoverage",
@@ -336,23 +326,23 @@
   },
   {
     "pname": "Microsoft.IdentityModel.Abstractions",
-    "version": "8.19.2",
-    "hash": "sha256-vNGK6u6V+S0MIaYTg+sSkRF4XUjM1K+cKuR1a9aRCLs="
+    "version": "8.26.0",
+    "hash": "sha256-UVyPO6GJHxAeCwL6a6VpwySknn8Bijf0v7HH/pHyelU="
   },
   {
     "pname": "Microsoft.IdentityModel.JsonWebTokens",
-    "version": "8.19.2",
-    "hash": "sha256-j9ai0NrgytDsfQiIijp1Ib4jRGX9lgREQBoE6XW9SOc="
+    "version": "8.26.0",
+    "hash": "sha256-565pNDPrVw9HuRRlMbI6qijM9bVdhv+kNx56hImKcvY="
   },
   {
     "pname": "Microsoft.IdentityModel.Logging",
-    "version": "8.19.2",
-    "hash": "sha256-ja8PAYUNwlfIrkL6EOuZ7SgZfRJwIORGG/ETDD1BtRE="
+    "version": "8.26.0",
+    "hash": "sha256-aPBJIIsoIyc7GCB0nvvrGDm1m03wTjN0yPQ62AuLlaQ="
   },
   {
     "pname": "Microsoft.IdentityModel.Protocols",
-    "version": "8.19.2",
-    "hash": "sha256-soADEUQsOp1Hytt1qLo+jOOeq7uy7I7tUOWogXeQXFY="
+    "version": "8.26.0",
+    "hash": "sha256-B4G45KrrmDzk87kzv6WwMRrMvMwt4M6qB8EvTwFnoqM="
   },
   {
     "pname": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
@@ -360,9 +350,14 @@
     "hash": "sha256-uSrN5xlG+SXlxg4NACFU2FSlC3V3hYojdhU8lUc687o="
   },
   {
+    "pname": "Microsoft.IdentityModel.Protocols.OpenIdConnect",
+    "version": "8.26.0",
+    "hash": "sha256-Kk5ulKmCa5otVwTs7Mad6w2iTQeBOrZxxzyUXyDfWA4="
+  },
+  {
     "pname": "Microsoft.IdentityModel.Tokens",
-    "version": "8.19.2",
-    "hash": "sha256-POi3SzcK3+iB3104wXYh3ooVD1GbltwTUf+KMj//UYU="
+    "version": "8.26.0",
+    "hash": "sha256-KHe9xotERjKPJ5Sl2hFxHnBsv045odHJZKkcbJBlhrI="
   },
   {
     "pname": "Microsoft.NET.Test.Sdk",
@@ -430,9 +425,9 @@
     "hash": "sha256-N9EVZbl5w1VnMywGXyaVWzT9lh84iaJ3aD48hIBk1zA="
   },
   {
-    "pname": "MimeKit",
-    "version": "4.18.2",
-    "hash": "sha256-AGBgvj6gFnh8UdBAA5WXJMIB9Tj6Akc0h6I9lGo5IM8="
+    "pname": "MimeKit.Core",
+    "version": "5.2.1",
+    "hash": "sha256-9JB5uTJghI0wBoF4HLiwQ6Ke4hXKS7p1+guLyHaY6GY="
   },
   {
     "pname": "Mono.Nat",
@@ -646,8 +641,8 @@
   },
   {
     "pname": "System.IdentityModel.Tokens.Jwt",
-    "version": "8.19.2",
-    "hash": "sha256-kEqfEiWkotfDUDphn0MsMqhOc82qQLXlbo5XYg58/io="
+    "version": "8.26.0",
+    "hash": "sha256-R2A07Xn9v8hhnYLxxJRN0XQQ0Tb3BUd4Tzuss7blSfM="
   },
   {
     "pname": "System.IO.Abstractions",
@@ -658,11 +653,6 @@
     "pname": "System.IO.Abstractions.TestingHelpers",
     "version": "17.0.24",
     "hash": "sha256-stJ7l5S2UNs6TU/FTI6bEjtkXHateY56qlqHIU3ShBc="
-  },
-  {
-    "pname": "System.Security.Cryptography.Pkcs",
-    "version": "10.0.13",
-    "hash": "sha256-VO0kV46tNLW1DSWQhCQ0MvEXM+J1S4sZbnmdNBjTBKc="
   },
   {
     "pname": "System.Security.Cryptography.Pkcs",
