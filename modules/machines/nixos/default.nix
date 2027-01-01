@@ -15,6 +15,11 @@ let
     inputs.sops-nix.nixosModules.sops
     inputs.home-manager.nixosModules.home-manager
     inputs.nixvim.nixosModules.nixvim
+    {
+      home-manager.extraSpecialArgs = {
+        inherit inputs;
+      };
+    }
     (import ../../../pkgs/overlays.nix inputs)
     ./_common
     ../../default.nix

@@ -188,6 +188,26 @@
         "url": "ssh://git@github.com/skiinganchor/config-private.git"
       }
     },
+    "nix-vscode-extensions": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798783508,
+        "narHash": "sha256-ymx984KLIXGo0Ie+4txrRsZyAovELG04e73PvRys/+A=",
+        "owner": "nix-community",
+        "repo": "nix-vscode-extensions",
+        "rev": "e2b5f2b50736ce48f7cb2a467871669709d2526e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-vscode-extensions",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792502884,
@@ -421,6 +441,7 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "my-secrets": "my-secrets",
+        "nix-vscode-extensions": "nix-vscode-extensions",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-unstable": "nixpkgs-unstable",

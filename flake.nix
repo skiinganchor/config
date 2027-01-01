@@ -13,6 +13,10 @@
     nixpkgs-master.url = "github:NixOS/nixpkgs/master";
     nixpkgs-update.url = "github:nix-community/nixpkgs-update";
     nixvim.url = "github:nix-community/nixvim/nixos-26.11";
+    nix-vscode-extensions = {
+      url = "github:nix-community/nix-vscode-extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
