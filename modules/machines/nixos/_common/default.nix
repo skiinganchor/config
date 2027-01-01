@@ -76,9 +76,11 @@ in
   programs.zsh.enable = true;
 
   environment.systemPackages = with pkgs; [
-    pkgs-unstable.bleachbit
+    bleachbit # system cleaner
+    ghostty.terminfo
     iperf3
     jq
+    kitty.terminfo
     ncdu
     tmux
     wget
