@@ -20,9 +20,9 @@ let
         isNormalUser = true;
         shell = pkgs.zsh;
         extraGroups = [
-          "dialout" # Enable for WebSerial writing firmware to microcontrollers like ESP32
-          "render" # For video transcoding
-          "video" # For video transcoding
+          "dialout"
+          "render"
+          "video"
           "podman"
         ]
         ++ lib.optionals u.hasSudo [ "wheel" ];
@@ -44,18 +44,8 @@ let
 
       services.goa-nextcloud.accounts = u.accounts;
 
-      # User-scoped ~/.config/containers configuration.
-      xdg.configFile = {
-        "containers/registries.conf".text = ''
-          [registries.search]
-          registries = ['docker.io']
-        '';
-      }
-      // lib.optionalAttrs (u.uid != null) {
-        "containers/containers.conf".text = ''
-          [engine]
-          tmp_dir = "${podmanRuntimeDir u}/libpod/tmp"
-        '';
+      # Preserve existing rootless Podman storage configuration.
+      xdg.configFile = lib.optionalAttrs (u.uid != null) {
         "containers/storage.conf".text = ''
           [storage]
           driver = "overlay"
